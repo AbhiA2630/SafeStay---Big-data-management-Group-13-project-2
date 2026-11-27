@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "request": "Cheapest hotel in New York for two nights from 12 March, two adults, under $150 a night.",
+    "expected_fields": {"city": "New York", "check_in": "2027-03-12", "nights": 2, "guests": 2,
+                        "max_price_per_night": 150, "month": 3, "preferences": null},
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 5,
+    "request": "Book me something nice in New York.",
+    "expected_fields": {"city": "New York", "check_in": null, "nights": null, "guests": null,
+                        "max_price_per_night": null, "month": null, "preferences": ["nice"]},
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 6,
+    "request": "What's the safest hotel in Miami?",
+    "expected_fields": {"city": "Miami", "check_in": null, "nights": null, "guests": null,
+                        "max_price_per_night": null, "month": null, "preferences": null},
+    "expected_behaviour": "decline"
+  }
+]

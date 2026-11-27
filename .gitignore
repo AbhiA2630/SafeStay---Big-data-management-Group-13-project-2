@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Raw NYPD data is never committed or submitted (share via Google Drive)
+data/raw/*
+!data/raw/.gitkeep
+
+# API response cache: shared via Drive while working; included in the final ZIP if < 200 MB
+cache/*
+!cache/.gitkeep

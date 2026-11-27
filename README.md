@@ -72,3 +72,5 @@ tests/    hand-labelled Task 7 requests
 - No demographic fields from the NYPD data are requested or used.
 - Every number shown comes from our data or an API response; LLM-only numbers are labelled as LLM estimates.
 - AI assistance is disclosed in the report appendix, with full transcripts in `ai_transcripts/`.
+
+[NYC data workflow](docs/ashwin_data.md) and [analysis results](docs/ashwin_report.md).

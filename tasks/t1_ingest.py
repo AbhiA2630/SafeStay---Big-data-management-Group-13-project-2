@@ -15,10 +15,10 @@ from common.env import get_key
 PAGE_SIZE = 50_000
 
 
-def fetch_page(offset, limit=PAGE_SIZE):
+def fetch_page(offset, limit=PAGE_SIZE, *, where=None):
     params = {
         "$select": ",".join(NYPD_COLUMNS),          # no demographic fields
-        "$where": f"cmplnt_fr_dt between '{DATE_FROM}' and '{DATE_TO}'",
+        "$where": where or f"cmplnt_fr_dt between '{DATE_FROM}' and '{DATE_TO}'",
         "$order": "cmplnt_num",                      # stable paging: pages don't overlap
         "$limit": limit,
         "$offset": offset,
@@ -54,7 +54,24 @@ if __name__ == "__main__":
     ap.add_argument("--test", action="store_true")
     args = ap.parse_args()
     if args.test:
-        rows, meta = fetch_page(0, limit=10)
-        print(json.dumps(rows[:3], indent=2), meta)
+        from unittest.mock import patch
+
+        january = (
+            "cmplnt_fr_dt >= '2022-01-01T00:00:00' "
+            "AND cmplnt_fr_dt < '2022-02-01T00:00:00'"
+        )
+        rows, first = fetch_page(0, limit=10, where=january)
+        if len(rows) != 10 or not all((r.get("cmplnt_fr_dt") or "").startswith("2022-01-") for r in rows):
+            raise ValueError("Expected 10 January 2022 complaints.")
+
+        with patch("common.cache.requests.request", side_effect=AssertionError("Unexpected HTTP call")) as http:
+            replay, second = fetch_page(0, limit=10, where=january)
+            http.assert_not_called()
+        if not second["from_cache"] or replay != rows or second["received_at"] != first["received_at"]:
+            raise ValueError("Cache replay did not match the original.")
+
+        print(json.dumps({"january_rows": len(rows), "first_from_cache": first["from_cache"],
+                          "second_from_cache": second["from_cache"], "replay_http_calls": http.call_count,
+                          "received_at": second["received_at"]}, indent=2))
     else:
         download_all()

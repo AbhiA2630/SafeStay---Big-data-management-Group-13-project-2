@@ -1,0 +1,20 @@
+NYPD Complaint Data Historic (qgea-i56i), by occurrence start date.
+Raw pages received (UTC) from 2026-11-27T21:37:06.040512+00:00 through 2026-11-27T21:52:18.371763+00:00.
+Raw API count 1,658,982 across 34 data pages.
+NYC Department of City Planning police precincts (y76i-bdw7). Boundary response received 2026-11-27T22:20:05.223329+00:00.
+
+| Cleaning stage | Reports remaining | Removed at this step |
+|---|---:|---:|
+| Raw reports | 1,658,982 | 0 |
+| Present complaint ID | 1,658,982 | 0 |
+| Unique complaint ID | 1,658,981 | 1 |
+| Present and parseable occurrence date | 1,658,981 | 0 |
+| Occurrence date in 2022–2024 | 1,658,981 | 0 |
+| Recognised reported precinct | 1,658,887 | 94 |
+| Valid geographic coordinates | 1,658,874 | 13 |
+| Inside NYC bounding box | 1,658,858 | 16 |
+| Inside NYC precinct polygons | 1,658,682 | 176 |
+
+Cleaned occurrence dates span 2022-01-01 through 2024-12-31.
+The panel contains 2,808 rows, 78 observed precincts and 36 calendar months.
+Monthly totals and category totals both reconcile to 1,658,682 retained reports.

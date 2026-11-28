@@ -8,8 +8,6 @@ import argparse
 import pandas as pd
 
 from common.config import OUT_DIR, MONTHS
-from common.llm import chat
-from common.numcheck import check_numbers
 
 SYSTEM = """You write short, traveler-friendly summaries of New York police precinct data.
 Rules:
@@ -23,20 +21,54 @@ def load_monthly():
     return pd.read_parquet(OUT_DIR / "neighbourhood_month.parquet")
 
 
-def outlook(month: int) -> pd.DataFrame:
-    """TODO(A): return the 15 rows (5 most, 5 rising, 5 fewest).
-    Columns: precinct, precinct_name, list, avg_month, share_pct, seasonal_ratio, persons, property
-      avg_month      = mean of total for this month over 2022-2024
-      share_pct      = avg_month / city avg for this month * 100
-      seasonal_ratio = avg_month / precinct's average over all 36 months
-      persons/property = averages for this month
-    """
+def precinct_metrics(month: int) -> pd.DataFrame:
+    """One record for every observed precinct, also usable by the Task 8 map."""
+    from numbers import Integral
+
+    if isinstance(month, bool) or not isinstance(month, Integral) or not 1 <= month <= 12:
+        raise ValueError("Month must be an integer from 1 through 12.")
     df = load_monthly()
-    raise NotImplementedError
+    df = df[df["year"].between(2022, 2024)]
+    if df.duplicated(["precinct", "year", "month"]).any():
+        raise ValueError("Expected one row per precinct, year and month.")
+    overall = df.groupby("precinct").agg(precinct_name=("precinct_name", "first"), all_total=("total", "sum"))
+    chosen = df[df["month"] == month].groupby("precinct")[["total", "persons", "property"]].sum()
+    # Fixed denominators include calendar periods with zero reports, even with an older sparse panel.
+    result = overall.join(chosen.div(3).rename(columns={"total": "avg_month"}), how="left")
+    for col in ("avg_month", "persons", "property"):
+        result[col] = result[col].fillna(0)
+    city = result["avg_month"].sum()
+    result["share_pct"] = 100 * result["avg_month"] / city if city else 0.0
+    baseline = result.pop("all_total") / 36
+    result["seasonal_ratio"] = result["avg_month"].div(baseline.where(baseline > 0)).fillna(0)
+    return result.reset_index()[["precinct", "precinct_name", "avg_month", "share_pct",
+                                 "seasonal_ratio", "persons", "property"]]
+
+
+def outlook(month: int) -> pd.DataFrame:
+    metrics = precinct_metrics(month)
+    lists = []
+    for label, key, ascending in (("most", "avg_month", False), ("rising", "seasonal_ratio", False),
+                                  ("fewest", "avg_month", True)):
+        chosen = metrics.sort_values([key, "precinct"], ascending=[ascending, True]).head(5).copy()
+        chosen.insert(2, "list", label)
+        lists.append(chosen)
+    return pd.concat(lists, ignore_index=True)
+
+
+def write_outlook(month: int) -> pd.DataFrame:
+    rows = outlook(month)
+    name = MONTHS[month - 1].lower()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(OUT_DIR / f"t2_outlook_{name}.csv", index=False)
+    return rows
 
 
 def summarise(rows: pd.DataFrame, month: int, max_tries=2):
     """C: ask the LLM for a summary, number-check it. Returns (text or None, passed, bad_numbers)."""
+    from common.llm import chat
+    from common.numcheck import check_numbers
+
     csv = rows.round(2).to_csv(index=False)
     user = f"Month: {MONTHS[month - 1]} (averages over 2022-2024)\n\n{csv}\nWrite the summary."
     bad = []
@@ -51,9 +83,8 @@ def summarise(rows: pd.DataFrame, month: int, max_tries=2):
 
 
 def run(month: int):
-    rows = outlook(month)
+    rows = write_outlook(month)
     name = MONTHS[month - 1].lower()
-    rows.to_csv(OUT_DIR / f"t2_outlook_{name}.csv", index=False)
     text, ok, bad = summarise(rows, month)
     md = text if ok else f"_Summary failed the number check ({bad}); showing table only._\n\n```\n" + rows.to_csv(index=False) + "```"
     md += "\n\n_Source: NYPD complaint data 2022-2024 (NYC Open Data), processed by our Task 1 pipeline._\n"
@@ -64,4 +95,9 @@ def run(month: int):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--month", type=int, required=True)
-    run(ap.parse_args().month)
+    ap.add_argument("--tables-only", action="store_true", help="Write the numeric outlook without calling an LLM.")
+    args = ap.parse_args()
+    if args.tables_only:
+        write_outlook(args.month)
+    else:
+        run(args.month)

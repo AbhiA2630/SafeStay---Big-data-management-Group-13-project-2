@@ -4,6 +4,7 @@
     reply, state, sources = handle_message("Cheapest hotel in NYC ...", state)
 """
 import json
+import pandas as pd
 from datetime import date
 
 from common.llm import chat, chat_json
@@ -84,9 +85,252 @@ def follow_up_question(missing):
     return "Could you tell me " + ", ".join(labels[m] for m in missing) + "?"
 
 
+
 def run_tasks(intent, fields):
-    """D: call outlook / search_hotels / nearby / best_months / places; return (facts_dict, sources)."""
-    raise NotImplementedError
+    """
+    Route a user request to the appropriate project task.
+
+    Returns:
+        facts: dictionary containing factual results
+        sources: list of data sources used
+    """
+
+    # Task 8: Attraction and precinct recommendations
+    if intent == "places":
+        from tasks.t8_places import places
+
+        month = int(fields["month"])
+
+        # Default hotel budget when none is provided
+        max_price = float(
+            fields.get("max_price_per_night") or 200
+        )
+
+        # Run our Task 8 recommendation pipeline
+        top10, top5 = places(month, max_price)
+
+        # Convert DataFrames to structured dictionaries
+        facts = {
+            "month": month,
+            "max_price_per_night": max_price,
+            "attractions": top10.round(2).to_dict(
+                orient="records"
+            ),
+            "precincts": top5.round(2).to_dict(
+                orient="records"
+            )
+        }
+
+        # Describe where the information originated
+        sources = [
+            {
+                "name": "OpenStreetMap attractions",
+                "kind": "data"
+            },
+            {
+                "name": "NYPD reported incidents (2022-2024)",
+                "kind": "data"
+            },
+            {
+                "name": "Xotelo hotel pricing",
+                "kind": "api"
+            }
+        ]
+
+        return facts, sources
+
+    # Other intents will be implemented next
+
+    # Task 6: Best months to visit NYC
+    if intent == "best_month":
+        from tasks.t6_best_months import best_months
+
+        # Run Task 6's ranking algorithm
+        rankings = best_months()
+
+        # Convert results to structured facts
+        facts = {
+            "ranking_method": (
+                "60% temperature deviation from 70 F, "
+                "40% historical reported incidents; "
+                "lower score is better"
+            ),
+            "months": rankings.round(2).to_dict(
+                orient="records"
+            )
+        }
+
+        sources = [
+            {
+                "name": "Historical NYC temperature data",
+                "kind": "data"
+            },
+            {
+                "name": "NYPD reported incidents (2022-2024)",
+                "kind": "data"
+            }
+        ]
+
+        return facts, sources
+    
+    
+    # Task 2: Monthly NYPD precinct outlook
+    if intent == "outlook":
+        from tasks.t2_outlook import outlook
+        from common.config import MONTHS
+
+        month = int(fields["month"])
+
+        # Retrieve Task 2's precinct analysis
+        outlook_results = outlook(month)
+
+        facts = {
+            "month": MONTHS[month - 1],
+            "data_period": "2022-2024",
+            "description": (
+                "Historical monthly averages of reported "
+                "NYPD incidents by precinct"
+            ),
+            "precincts": outlook_results.round(2).to_dict(
+                orient="records"
+            )
+        }
+
+        sources = [
+            {
+                "name": "NYPD Complaint Data (NYC Open Data)",
+                "kind": "data"
+            }
+        ]
+
+        return facts, sources
+
+
+
+    # Task 4: Search hotels by date and budget
+    if intent == "hotel_search":
+        from tasks.t4_hotels import search_hotels
+
+        # Extract the user's travel details
+        check_in = date.fromisoformat(fields["check_in"])
+        nights = int(fields["nights"])
+        guests = int(fields.get("guests") or 2)
+        max_price = float(fields["max_price_per_night"])
+
+        # Call Task 4's hotel search
+        hotels, metadata = search_hotels(
+            check_in=check_in,
+            nights=nights,
+            guests=guests,
+            max_price=max_price,
+            live=False
+        )
+
+        # Filter hotels to the requested nightly budget
+        hotels = hotels.copy()
+
+        if not hotels.empty:
+            hotels["cheapest_price"] = (
+                pd.to_numeric(
+                    hotels["cheapest_price"],
+                    errors="coerce"
+                )
+            )
+
+            hotels = hotels[
+                hotels["cheapest_price"] <= max_price
+            ].sort_values("cheapest_price")
+
+        facts = {
+            "check_in": check_in.isoformat(),
+            "nights": nights,
+            "guests": guests,
+            "max_price_per_night": max_price,
+            "hotels": hotels.head(10).round(2).to_dict(
+                orient="records"
+            ),
+            "price_source": metadata.get("source"),
+            "price_age_hours": metadata.get("age_hours"),
+            "warning": metadata.get("warning")
+        }
+
+        sources = [
+            {
+                "name": "Xotelo hotel prices",
+                "kind": "api",
+                "retrieved_at": (
+                    hotels["retrieved_at"].min()
+                    if not hotels.empty and
+                    "retrieved_at" in hotels.columns
+                    else None
+                ),
+                "cache_status": metadata.get("source")
+            }
+        ]
+
+        return facts, sources
+
+    # Task 4: Find nearby alternative hotels
+    if intent == "nearby":
+        from tasks.t4_nearby import nearby
+        from common.config import OUT_DIR
+
+        # Load hotels previously retrieved by Task 4
+        hotels_path = OUT_DIR / "t4_hotels.csv"
+
+        if not hotels_path.exists():
+            return {
+                "message": "Hotel data is not available yet."
+            }, []
+
+        hotels = pd.read_csv(hotels_path)
+
+        # Identify the hotel selected by the user
+        hotel_key = fields.get("hotel_key")
+
+        if not hotel_key:
+            return {
+                "message": (
+                    "Please select a hotel before requesting "
+                    "nearby alternatives."
+                )
+            }, []
+
+        # Verify that the selected hotel exists
+        if hotel_key not in hotels["hotel_key"].values:
+            return {
+                "message": "The selected hotel was not found."
+            }, []
+
+        # Find alternative hotels within 2 km
+        alternatives = nearby(
+            hotels,
+            hotel_key,
+            km=2.0
+        )
+
+        facts = {
+            "selected_hotel_key": hotel_key,
+            "radius_km": 2.0,
+            "alternatives": alternatives.round(2).to_dict(
+                orient="records"
+            )
+        }
+
+        sources = [
+            {
+                "name": "Xotelo hotel pricing and locations",
+                "kind": "data"
+            }
+        ]
+
+        return facts, sources
+
+    raise NotImplementedError(
+        f"Task routing not implemented for intent: {intent}"
+    )
+
+
 
 
 def write_answer(question, facts, max_tries=2):

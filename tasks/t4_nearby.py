@@ -1,9 +1,5 @@
-"""Task 4: nearby alternatives within 2 km. Owner: B.
-
-Output: outputs/t4_nearby.csv (for >= 2 chosen hotels)
-Columns: chosen_hotel, name, cheapest_price, cheapest_site, distance_km, precinct, precinct_name
-Run: python -m tasks.t4_nearby --hotel-key <key> --hotel-key <key2>
- or: python -m tasks.t4_nearby --hotel-name "Pod 51" --hotel-name "Hilton"   (part of the name is enough)
+"""Task 4 (owner B): hotels within 2 km, cheapest first, saved to outputs/t4_nearby.csv.
+Run: python -m tasks.t4_nearby --hotel-name "Pod 51" --hotel-name "Hilton" (part of a name is enough)
 """
 import argparse
 
@@ -40,7 +36,7 @@ def load_hotels(path) -> pd.DataFrame:
 
 
 def find_hotel(hotels: pd.DataFrame, text: str) -> pd.Series:
-    """The hotel whose hotel_key equals `text`, else the single hotel whose name contains `text`."""
+    """Find one hotel by its exact key, or by part of its name."""
     exact = hotels[hotels["hotel_key"] == text]
     if len(exact):
         return exact.iloc[0]
@@ -54,10 +50,8 @@ def find_hotel(hotels: pd.DataFrame, text: str) -> pd.Series:
 
 
 def nearby(hotels: pd.DataFrame, hotel_key: str, km: float = 2.0) -> pd.DataFrame:
-    """Every other hotel within `km` of the chosen one (haversine), cheapest first.
-
-    `hotel_key` may also be part of the hotel's name. Hotels without a price are left out.
-    Ties on price are ordered by distance.
+    """List the other priced hotels within `km` of the chosen one (key or part of its name).
+    They are sorted cheapest first, and a price tie goes to the closer hotel.
     """
     me = find_hotel(hotels, hotel_key)
     others = hotels[(hotels["hotel_key"] != me["hotel_key"]) & hotels["cheapest_price"].notna()].copy()

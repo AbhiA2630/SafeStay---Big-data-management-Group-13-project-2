@@ -1,10 +1,5 @@
-"""Our own geometry: ray casting and haversine (required, no shapely/geopy). Owner: B.
-
-GeoJSON coordinates are [lon, lat]. Precincts can be MultiPolygons, and polygons can have holes.
-
-Usage:
-from common.geo import precinct_of, haversine_km
-p = precinct_of(lon=-73.9855, lat=40.7580) # -> a precinct number, or None if outside every precinct
+"""Our own ray casting and haversine, with no shapely or geopy (owner B).
+GeoJSON points are [lon, lat], and a precinct can have several parts and holes.
 """
 import json
 import math
@@ -14,7 +9,7 @@ from .config import PRECINCTS_GEOJSON
 
 EARTH_RADIUS_KM = 6371.0
 
-# The NYC export has used different names for the precinct field over time; we accept any of these.
+# Names we accept for the precinct number field.
 PRECINCT_KEYS = ("precinct", "precinct_number", "precinct_num", "pct", "pct_cd")
 
 
@@ -79,7 +74,7 @@ def load_precincts():
 
 
 def precinct_of(lon, lat):
-    """Precinct number containing the point, or None. Skips polygons whose bounding box misses."""
+    """Return the precinct number containing the point, or None."""
     if lon is None or lat is None or lon != lon or lat != lat:  # None or NaN
         return None
     for num, geom, (x0, y0, x1, y1) in load_precincts():

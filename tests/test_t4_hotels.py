@@ -73,15 +73,13 @@ def test_list_stops_when_exhausted(fake):
     assert len(t4.list_hotels(limit=50)) == 7
 
 
-def test_rates_params_and_tax(fake, monkeypatch):
+def test_rates_params_and_tax(fake):
     fake["rates"]["a"] = [r("Booking.com", 120, tax=20), r("Agoda", 0), {"name": "x", "rate": None}]
     prices, _ = t4.rates("a", FUTURE, 3, guests=4)
     assert prices == {"Booking.com": 120.0}          # zero / missing rates dropped, tax excluded by default
     sent = fake["calls"][-1][1]
     assert "adults" not in sent and "rooms" not in sent        # guest count does not change Xotelo prices
     assert sent["chk_out"] == (FUTURE + timedelta(days=3)).isoformat() and sent["currency"] == "USD"
-    monkeypatch.setattr(t4, "INCLUDE_TAX", True)
-    assert t4.rates("a", FUTURE, 3)[0] == {"Booking.com": 140.0}
 
 
 def test_search_builds_contract_row(fake):

@@ -43,10 +43,18 @@ def _gemini(system, user):
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=get_key("GEMINI_API_KEY"))
-    r = client.models.generate_content(
-        model=GEMINI_MODEL, contents=user,
-        config=types.GenerateContentConfig(system_instruction=system, temperature=0))
-    rec = {"received_at": datetime.now(timezone.utc).isoformat(), "response": r.text}
+    import time
+    from google.genai import errors
+    for attempt in range(4):
+        try:
+            r = client.models.generate_content(
+                model=GEMINI_MODEL, contents=user,
+                config=types.GenerateContentConfig(system_instruction=system, temperature=0))
+            break
+        except errors.ServerError:            # 503: busy -> wait and retry
+            if attempt == 3:
+                raise
+            time.sleep(5 * (attempt + 1))     # 5 s, 10 s, 15 s
     path.write_text(json.dumps(rec))
     return r.text, {"from_cache": False, "received_at": rec["received_at"]}
 

@@ -13,10 +13,13 @@ from common.numcheck import check_numbers
 
 SYSTEM = """You write short, traveler-friendly summaries of New York police precinct data.
 Rules:
-- Use ONLY the numbers in the table the user gives you. Do not add, estimate or compute new numbers.
-- Say "reported incidents". Never call an area dangerous or safe, and never describe its residents.
-- Refer to areas as "Precinct <number> (<name>)".
-- At most 120 words."""
+- Write 3–4 sentences, in this order: areas with the most reported incidents, areas where incidents rise in this month, then the areas with the fewest.
+- Round to whole numbers, except percentages, which keep one decimal.
+- Mention at most 2 precincts per group.
+- Handle the seasonal ratio with your choice of option A or B.
+- Always write "reported incidents", never just "incidents".
+- Never mention the seasonal ratio or its value; say only that incidents "rise in July" for the rising group.
+- Don't add a concluding or general sentence; stop after the fewest group."""
 
 
 def load_monthly():

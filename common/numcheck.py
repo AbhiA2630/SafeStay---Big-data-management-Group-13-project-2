@@ -7,19 +7,28 @@ Usage:
 import json
 import re
 
-NUM_RE = re.compile(r"(?<![\w.])\$?-?\d[\d,]*(?:\.\d+)?%?")
-
+NUM_RE = re.compile(r"(?<![\w.])\$?-?\d[\d,]*(?:\.\d+)?(?:%|[kKmM]\b)?")
 
 def numbers_in_text(text):
     out = []
     for tok in NUM_RE.findall(text):
         clean = tok.replace("$", "").replace(",", "").replace("%", "")
+        mult = 1
+
+        if clean.endswith(("k", "K")):
+            mult = 1_000
+            clean = clean[:-1]
+
+        elif clean.endswith(("m", "M")):
+            mult = 1_000_000
+            clean = clean[:-1]
+
         try:
-            out.append((tok, float(clean)))
+            out.append((tok, float(clean) * mult))
         except ValueError:
             pass
-    return out
 
+    return out
 
 def numbers_in_payload(payload):
     """Collect every number in the rows/JSON we sent (as text, so it works for CSV too)."""

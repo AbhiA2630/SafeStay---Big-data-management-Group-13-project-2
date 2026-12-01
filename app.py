@@ -66,6 +66,20 @@ with map_tab:
     month = c1.selectbox("Month", range(1, 13), format_func=lambda m: MONTHS[m - 1], index=6)
     budget = c2.number_input("Nightly budget (USD)", min_value=50, max_value=2000, value=200, step=10)
 
+    if not (OUT_DIR / "t4_hotels.csv").exists():
+        st.warning(
+            "Hotel data is not available yet. "
+            "Run Task 4 before viewing the map."
+        )
+        st.stop()
+
+    if not (OUT_DIR / "neighbourhood_month.parquet").exists():
+        st.warning(
+            "NYPD monthly data is not available yet. "
+            "Run Task 1 before viewing recommendations."
+        )
+        st.stop()
+
     hotels = load_hotels()
     top10, top5 = load_places(month, budget)
 

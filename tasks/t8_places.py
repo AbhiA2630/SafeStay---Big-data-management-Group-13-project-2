@@ -42,31 +42,346 @@ def fetch_attractions() -> pd.DataFrame:
         rows.append({"name": tags["name"], "lat": lat, "lon": lon,
                      "kind": tags.get("tourism") or tags.get("leisure"),
                      "has_wikipedia": bool(tags.get("wikipedia") or tags.get("wikidata"))})
-    df = pd.DataFrame(rows).drop_duplicates(subset=["name"])
-    df["precinct"] = [precinct_of(lo, la) for la, lo in zip(df.lat, df.lon)]
+
+    # Convert the OpenStreetMap results into a DataFrame
+    df = pd.DataFrame(rows)
+
+    # Handle an empty API response
+    if df.empty:
+        return pd.DataFrame(columns=[
+            "name", "lat", "lon", "kind",
+            "has_wikipedia", "precinct"
+        ])
+
+    # Remove duplicate attraction names
+    df = df.drop_duplicates(subset=["name"])
+
+    # Keep all non-park attractions.
+    # Keep parks only if they have a Wikipedia/Wikidata reference.
+    df = df[
+        (df["kind"] != "park") |
+        (df["has_wikipedia"])
+    ].copy()
+
+    # Assign each remaining attraction to an NYC precinct
+    df["precinct"] = [
+        precinct_of(lo, la)
+        for la, lo in zip(df.lat, df.lon)
+    ]
+
+    # Exclude attractions outside the mapped NYC precincts
     return df.dropna(subset=["precinct"])
-    # TODO(D): too many small parks? keep parks with wikipedia/wikidata or above a size, document the rule
 
 
 def attraction_context(attr, hotels, monthly, month):
-    """TODO(D): add precinct_avg_incidents (this month, 2022-24 avg), hotels_1km,
-    cheapest_hotel, cheapest_price (haversine_km)."""
-    raise NotImplementedError
+    """
+    Add historical incident statistics and nearby hotel
+    information to each attraction.
+    """
+
+    result = attr.copy()
+
+    # Select the requested month from 2022-2024
+    selected = monthly[
+        (monthly["month"] == month) &
+        (monthly["year"].between(2022, 2024))
+    ]
+
+    # Average incident counts for each precinct
+    avg_incidents = (
+        selected.groupby("precinct")["total"]
+        .mean()
+        .rename("precinct_avg_incidents")
+    )
+
+    # Match each attraction to its precinct's average
+    result = result.join(avg_incidents, on="precinct")
+
+    nearby_counts = []
+    cheapest_names = []
+    cheapest_prices = []
+
+    hotels = hotels.copy()
+    hotels["cheapest_price"] = pd.to_numeric(
+        hotels["cheapest_price"], errors="coerce"
+    )
+
+    # Examine hotels near each attraction
+    for attraction in result.itertuples():
+        nearby = hotels[
+            hotels.apply(
+                lambda h: (
+                    pd.notna(h["lat"]) and
+                    pd.notna(h["lon"]) and
+                    haversine_km(
+                        attraction.lat,
+                        attraction.lon,
+                        h["lat"],
+                        h["lon"]
+                    ) <= 1.0
+                ),
+                axis=1
+            )
+        ]
+
+        nearby_counts.append(len(nearby))
+
+        # Only consider hotels with valid prices
+        priced = nearby.dropna(subset=["cheapest_price"])
+
+        if priced.empty:
+            cheapest_names.append(None)
+            cheapest_prices.append(float("nan"))
+        else:
+            cheapest = priced.loc[
+                priced["cheapest_price"].idxmin()
+            ]
+
+            cheapest_names.append(cheapest["name"])
+            cheapest_prices.append(cheapest["cheapest_price"])
+
+    result["hotels_1km"] = nearby_counts
+    result["cheapest_hotel"] = cheapest_names
+    result["cheapest_price"] = cheapest_prices
+
+    return result
+
+
 
 
 def score_attractions(df) -> pd.DataFrame:
-    """TODO(D): own scoring rule, justified in the report. Return top 10."""
-    raise NotImplementedError
+    """
+    Rank attractions using:
+      30% documented significance
+      35% nearby hotel availability
+      35% historical incident component
+
+    Returns the top 10 attractions.
+    """
+    result = df.copy()
+
+    if result.empty:
+        return result
+
+    # Significance: documented in Wikipedia/Wikidata
+    result["significance_score"] = (
+        result["has_wikipedia"].fillna(False).astype(float)
+    )
+
+    # Hotel availability: normalize by maximum nearby count
+    hotel_counts = result["hotels_1km"].fillna(0).clip(lower=0)
+    max_hotels = hotel_counts.max()
+
+    result["hotel_score"] = (
+        hotel_counts / max_hotels
+        if max_hotels > 0 else 0.0
+    )
+
+    # Incident component: lower reported counts get higher scores
+    incidents = pd.to_numeric(
+        result["precinct_avg_incidents"], errors="coerce"
+    )
+
+    min_incidents = incidents.min()
+    max_incidents = incidents.max()
+
+    if pd.isna(min_incidents) or pd.isna(max_incidents):
+        result["incident_score"] = 0.0
+    elif max_incidents == min_incidents:
+        result["incident_score"] = 1.0
+    else:
+        result["incident_score"] = (
+            (max_incidents - incidents) /
+            (max_incidents - min_incidents)
+        ).fillna(0.0)
+
+    # Weighted total score
+    result["score"] = (
+        0.30 * result["significance_score"] +
+        0.35 * result["hotel_score"] +
+        0.35 * result["incident_score"]
+    )
+
+    # Return the top 10, highest score first
+    return (
+        result.sort_values(
+            ["score", "name"],
+            ascending=[False, True]
+        )
+        .head(10)
+        .reset_index(drop=True)
+    )
+
+
 
 
 def score_precincts(attr, hotels, monthly, month, max_price) -> pd.DataFrame:
-    """TODO(D): per precinct: n_attractions, avg_incidents, hotels_in_budget, median_price; own rule; top 5."""
-    raise NotImplementedError
+    """
+    Rank NYC precincts using:
+      35% attraction availability
+      35% hotels within budget
+      30% historical incident component
+
+    Returns the top 5 precincts.
+    """
+
+    # Count attractions by precinct
+    attraction_counts = (
+        attr.groupby("precinct")
+        .size()
+        .rename("n_attractions")
+    )
+
+    # Average reported incidents for the requested month
+    selected = monthly[
+        (monthly["month"] == month) &
+        (monthly["year"].between(2022, 2024))
+    ]
+
+    incident_averages = (
+        selected.groupby("precinct")["total"]
+        .mean()
+        .rename("avg_incidents")
+    )
+
+    # Prepare hotel data
+    hotels = hotels.copy()
+    hotels["cheapest_price"] = pd.to_numeric(
+        hotels["cheapest_price"], errors="coerce"
+    )
+
+    # Count affordable hotels
+    affordable = hotels[
+        hotels["cheapest_price"] <= max_price
+    ]
+
+    hotel_counts = (
+        affordable.groupby("precinct")
+        .size()
+        .rename("hotels_in_budget")
+    )
+
+    # Median nightly price for each precinct
+    median_prices = (
+        hotels.groupby("precinct")["cheapest_price"]
+        .median()
+        .rename("median_price")
+    )
+
+    # Combine all precinct information
+    result = pd.concat([
+        attraction_counts,
+        incident_averages,
+        hotel_counts,
+        median_prices
+    ], axis=1)
+
+    result.index.name = "precinct"
+    result = result.reset_index()
+
+    # Only rank precincts with known incident data
+    result = result.dropna(subset=["avg_incidents"]).copy()
+
+    # Missing counts become zero
+    result["n_attractions"] = (
+        result["n_attractions"].fillna(0)
+    )
+    result["hotels_in_budget"] = (
+        result["hotels_in_budget"].fillna(0)
+    )
+
+    if result.empty:
+        return result
+
+    # Normalize attraction availability
+    max_attractions = result["n_attractions"].max()
+
+    result["attraction_score"] = (
+        result["n_attractions"] / max_attractions
+        if max_attractions > 0 else 0.0
+    )
+
+    # Normalize affordable hotel counts
+    max_hotels = result["hotels_in_budget"].max()
+
+    result["hotel_score"] = (
+        result["hotels_in_budget"] / max_hotels
+        if max_hotels > 0 else 0.0
+    )
+
+    # Reverse normalization for incident counts
+    incidents = result["avg_incidents"]
+
+    min_incidents = incidents.min()
+    max_incidents = incidents.max()
+
+    if max_incidents == min_incidents:
+        result["incident_score"] = 1.0
+    else:
+        result["incident_score"] = (
+            (max_incidents - incidents) /
+            (max_incidents - min_incidents)
+        )
+
+    # Final weighted score
+    result["score"] = (
+        0.35 * result["attraction_score"] +
+        0.35 * result["hotel_score"] +
+        0.30 * result["incident_score"]
+    )
+
+    # Return top 5 precincts
+    return (
+        result.sort_values(
+            ["score", "precinct"],
+            ascending=[False, True]
+        )
+        .head(5)
+        .reset_index(drop=True)
+    )
+
+
 
 
 def places(month: int, max_price: float):
-    """Returns (top10_attractions, top5_precincts) - used by the app and the assistant."""
-    raise NotImplementedError
+    """
+    Run the Task 8 recommendation pipeline.
+
+    Returns:
+        top10: DataFrame of recommended attractions
+        top5: DataFrame of recommended precincts
+    """
+
+    if not 1 <= month <= 12:
+        raise ValueError("month must be between 1 and 12")
+
+    if max_price < 0:
+        raise ValueError("max_price cannot be negative")
+
+    # Load the output files from Tasks 1 and 4
+    monthly_path = OUT_DIR / "neighbourhood_month.parquet"
+    hotels_path = OUT_DIR / "t4_hotels.csv"
+
+    monthly = pd.read_parquet(monthly_path)
+    hotels = pd.read_csv(hotels_path)
+
+    # Fetch attractions from OpenStreetMap (cached)
+    attractions = fetch_attractions()
+
+    # Add incident and nearby hotel information
+    enriched = attraction_context(
+        attractions, hotels, monthly, month
+    )
+
+    # Calculate both recommendation rankings
+    top10 = score_attractions(enriched)
+
+    top5 = score_precincts(
+        attractions, hotels, monthly, month, max_price
+    )
+
+    return top10, top5
+
 
 
 def summarise(top10, top5, month):

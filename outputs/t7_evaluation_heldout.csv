@@ -1,0 +1,7 @@
+id,request,fields_correct,fields_total,wrong_fields,expected_behaviour,actual_behaviour,behaviour_ok,number_check_passed,seconds,llm_calls,api_calls_live
+1,Any hotels in Manhattan under $175 for 4 nights starting March 20 for 3 people?,4,6,"city: got None, expected 'Manhattan'; check_in: got None, expected '2027-03-20'",answer,follow_up,False,,1.3,1,1
+2,Which precincts get more reported incidents than usual in August?,6,6,,answer,answer,True,True,2.8,2,2
+3,"Good things to do in New York in April, staying under $150 a night?",6,6,,answer,answer,True,True,4.4,2,2
+4,Book me a hotel in Boston.,6,6,,decline,decline,True,,0.8,1,1
+5,I need a place for this weekend.,6,6,,follow_up,follow_up,True,,1.7,1,1
+6,What's the weather in NYC tomorrow?,5,6,"city: got None, expected 'NYC'",decline,decline,True,,0.4,1,1

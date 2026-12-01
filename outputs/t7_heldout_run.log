@@ -1,0 +1,11 @@
+1 follow_up city: got None, expected 'Manhattan'; check_in: got None, expected '2027-03-20'
+2 answer all fields ok
+3 answer all fields ok
+4 decline all fields ok
+5 follow_up all fields ok
+6 decline city: got None, expected 'NYC'
+
+Field accuracy: 33/36
+Behaviour correct: 5/6
+Number check passed: 2/2
+Median seconds: 1.5 | total live API calls: 8

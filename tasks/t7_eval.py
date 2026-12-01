@@ -13,6 +13,7 @@ Measures (assignment Task 7):
   - how often the assistant correctly asks a follow-up or declines
   - time and number of API calls per request
 """
+import sys
 import json
 import statistics
 import time
@@ -182,7 +183,7 @@ def same(field, got, exp):
     return str(got).strip().lower() == str(exp).strip().lower()
 
 def main():
-    cases = json.loads((ROOT / "tests" / "eval_requests.json").read_text())
+    cases = json.loads((ROOT / "tests" / (sys.argv[1] if len(sys.argv) > 1 else "eval_requests.json")).read_text())
     rows = []
     for c in cases:
         cache.API_CALLS.clear(); llm.CALL_LOG.clear()
@@ -204,7 +205,7 @@ def main():
         })
         print(rows[-1]["id"], rows[-1]["actual_behaviour"], rows[-1]["wrong_fields"] or "all fields ok")
     df = pd.DataFrame(rows)
-    df.to_csv(OUT_DIR / "t7_evaluation.csv", index=False)
+    df.to_csv(OUT_DIR / ("t7_evaluation_heldout.csv" if len(sys.argv) > 1 and sys.argv[1] != "eval_requests.json" else "t7_evaluation.csv"), index=False)
     print("\nField accuracy:", f"{df.fields_correct.sum()}/{df.fields_total.sum()}")
     print("Behaviour correct:", f"{df.behaviour_ok.sum()}/{len(df)}")
     ans = df[df.actual_behaviour.isin(["answer", "fallback"])]

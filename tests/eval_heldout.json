@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "request": "Any hotels in Manhattan under $175 for 4 nights starting March 20 for 3 people?",
+    "expected_fields": {
+      "city": "Manhattan",
+      "check_in": "2027-03-20",
+      "nights": 4,
+      "guests": 3,
+      "max_price_per_night": 175,
+      "month": 3,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 2,
+    "request": "Which precincts get more reported incidents than usual in August?",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 8,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 3,
+    "request": "Good things to do in New York in April, staying under $150 a night?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": 150,
+      "month": 4,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 4,
+    "request": "Book me a hotel in Boston.",
+    "expected_fields": {
+      "city": "Boston",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
+    "expected_behaviour": "decline"
+  },
+  {
+    "id": 5,
+    "request": "I need a place for this weekend.",
+    "expected_fields": {
+      "city": null,
+      "check_in": "2026-12-05",
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 12,
+      "preferences": null
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 6,
+    "request": "What's the weather in NYC tomorrow?",
+    "expected_fields": {
+      "city": "NYC",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
+    "expected_behaviour": "decline"
+  }
+]

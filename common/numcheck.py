@@ -33,6 +33,7 @@ def numbers_in_text(text):
 def numbers_in_payload(payload):
     """Collect every number in the rows/JSON we sent (as text, so it works for CSV too)."""
     text = payload if isinstance(payload, str) else json.dumps(payload, default=str)
+    text = re.sub(r"(\d)T(\d)", r"\1 \2", text)   # 2026-11-30T20:00 -> 2026-11-30 20:00
     return {v for _, v in numbers_in_text(text)}
 
 

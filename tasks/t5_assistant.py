@@ -5,6 +5,8 @@
 """
 import json
 from datetime import date
+import math
+import calendar
 
 from common.llm import chat, chat_json
 from common.numcheck import check_numbers
@@ -21,11 +23,12 @@ Combine information from the whole conversation. Return ONLY JSON."""
 
 ANSWER_SYSTEM = """You are SafeStay, a New York trip assistant. Answer using ONLY the data provided.
 Every number you write must appear in the data. Say "reported incidents", never "dangerous" or "safe".
-Mention when hotel prices were retrieved. Be concise."""
+Mention when hotel prices were retrieved. Be concise. Only mention reported incidents if incident figures are in the data. If they are not, say nothing about incidents.
+Never treat missing data as zero."""
 
 # which fields each intent needs before we can answer (TODO(C): agree with the team)
 REQUIRED = {
-    "hotel_search": ["check_in", "nights", "max_price_per_night"],
+    "hotel_search": ["check_in", "nights", "guests", "max_price_per_night"],
     "nearby": ["check_in", "nights"],
     "outlook": ["month"],
     "places": ["month"],
@@ -38,13 +41,116 @@ def new_state():
 
 
 def extract_request(history):
-    """C: LLM -> JSON; then validate in code. Returns (fields, intent, errors)."""
-    convo = "\n".join(f"{m['role']}: {m['content']}" for m in history)
-    obj, _, _ = chat_json(EXTRACT_SYSTEM.replace("{today}", date.today().isoformat()), convo)
-    errors = []
-    # TODO(C): type checks: ints, month 1-12, check_in parses and is in the future (< 11 months), price > 0
-    return {k: obj.get(k) for k in FIELDS}, obj.get("intent", "other"), errors
+    """C: LLM -> JSON; then validate in code.
+    Returns (fields, intent, errors).
+    """
 
+    convo = "\n".join(
+        f"{m['role']}: {m['content']}" for m in history
+    )
+
+    obj, _, _ = chat_json(
+        EXTRACT_SYSTEM.replace("{today}", date.today().isoformat()),
+        convo
+    )
+
+    errors = []
+
+    # Validate JSON structure
+    if not isinstance(obj, dict):
+        return {k: None for k in FIELDS}, "other", [
+            "Invalid JSON structure"
+        ]
+
+    fields = {k: obj.get(k) for k in FIELDS}
+    intent = obj.get("intent", "other")
+
+    # Validate intent
+    if not isinstance(intent, str) or intent not in REQUIRED:
+        intent = "other"
+
+    # Validate city
+    city = fields["city"]
+
+    if city is not None:
+        if not isinstance(city, str) or not city.strip():
+            errors.append("City must be a nonempty string")
+            fields["city"] = None
+
+    # Validate nights and guests
+    for key in ("nights", "guests"):
+        value = fields[key]
+
+        if value is not None:
+            if type(value) is not int or value < 1:
+                errors.append(f"{key} must be a positive integer")
+                fields[key] = None
+
+    # Validate month
+    month = fields["month"]
+
+    if month is not None:
+        if type(month) is not int or not 1 <= month <= 12:
+            errors.append("Month must be an integer between 1 and 12")
+            fields["month"] = None
+
+    # Validate check-in date
+    check_in = fields["check_in"]
+
+    if check_in is not None:
+        try:
+            parsed = date.fromisoformat(check_in)
+            today = date.today()
+
+            # Calculate the date exactly 11 months from today
+            target = today.month - 1 + 11
+            year = today.year + target // 12
+            month = target % 12 + 1
+
+            day = min(
+                today.day,
+                calendar.monthrange(year, month)[1]
+            )
+
+            latest = date(year, month, day)
+
+            if parsed.isoformat() != check_in:
+                raise ValueError("Invalid date format")
+
+            if not today < parsed < latest:
+                raise ValueError("Date outside booking window")
+
+        except (ValueError, TypeError):
+            errors.append(
+                "Check-in must be YYYY-MM-DD and less than "
+                "11 months in the future"
+            )
+            fields["check_in"] = None
+
+    # Validate nightly budget
+    price = fields["max_price_per_night"]
+
+    if price is not None:
+        if (
+            type(price) not in (int, float)
+            or not math.isfinite(price)
+            or price <= 0
+        ):
+            errors.append("Nightly budget must be a positive number")
+            fields["max_price_per_night"] = None
+
+    # Validate preferences
+    preferences = fields["preferences"]
+
+    if preferences is not None:
+        if (
+            not isinstance(preferences, list)
+            or not all(isinstance(p, str) for p in preferences)
+        ):
+            errors.append("Preferences must be a list of strings")
+            fields["preferences"] = []
+
+    return fields, intent, errors
 
 def is_new_york(city):
     return city is None or city.strip().lower() in {"new york", "new york city", "nyc", "manhattan", "brooklyn"}
@@ -73,7 +179,7 @@ def handle_message(message, state):
         return reply, state, []
 
     facts, sources = run_tasks(intent, state["fields"])          # D
-    reply = write_answer(message, facts)                         # C
+    reply = write_answer(message, facts, state["fields"])        # C                        # C
     state["history"].append({"role": "assistant", "content": reply})
     return reply, state, sources
 
@@ -89,11 +195,16 @@ def run_tasks(intent, fields):
     raise NotImplementedError
 
 
-def write_answer(question, facts, max_tries=2):
-    payload = json.dumps(facts, default=str)
-    for _ in range(max_tries):
-        text, _ = chat(ANSWER_SYSTEM, f"Question: {question}\n\nData:\n{payload}")
-        ok, bad = check_numbers(text, payload, allowed=set())
+def write_answer(question, facts, fields, max_tries=2):
+    payload = json.dumps({"requests": fields, "results": facts}, default=str)
+
+    user = f"Question: {question}\n\nData:\n{payload}"
+    bad = []
+    for attempt in range(max_tries):
+        if attempt:
+            user += f"\n\nYour previous answer used numbers not in the data: {bad}. Use only numbers from the data."
+        text, _ = chat(ANSWER_SYSTEM, user)
+        ok, bad = check_numbers(text, payload)
         if ok:
             return text
-    return "I couldn't write a summary that matched the data exactly, so here are the results tables."
+

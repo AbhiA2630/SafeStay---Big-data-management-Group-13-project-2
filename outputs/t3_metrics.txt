@@ -1,0 +1,36 @@
+
+Experiment: groq_no_data
+Actual provider: groq
+spearman: 0.3319742472551953
+top5_overlap: 3
+median_percentage_error: 70.32028117997949
+skipped_count: 0
+invented_count: 0
+Skipped precincts: []
+Invented precincts: []
+Validation errors: []
+
+Experiment: groq_with_data
+FAILED: no JSON in reply
+
+Experiment: gemini_no_data
+Actual provider: gemini
+spearman: 0.8289510151045587
+top5_overlap: 4
+median_percentage_error: 30.204260265368543
+skipped_count: 0
+invented_count: 0
+Skipped precincts: []
+Invented precincts: []
+Validation errors: []
+
+Experiment: gemini_with_data
+Actual provider: gemini
+spearman: 0.976390189134993
+top5_overlap: 5
+median_percentage_error: 0.004072493029561478
+skipped_count: 0
+invented_count: 0
+Skipped precincts: []
+Invented precincts: []
+Validation errors: []

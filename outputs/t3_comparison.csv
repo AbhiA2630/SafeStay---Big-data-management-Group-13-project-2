@@ -1,0 +1,235 @@
+precinct,precinct_name,real_avg,rating,est_incidents_per_month,experiment,provider,with_data
+1,Tribeca and Financial District,733.9722222222222,2,55.0,groq_no_data,groq,False
+5,Chinatown and Little Italy,415.27777777777777,2,60.0,groq_no_data,groq,False
+6,Greenwich Village and West Village,528.4722222222222,2,58.0,groq_no_data,groq,False
+7,Lower East Side,467.27777777777777,2,62.0,groq_no_data,groq,False
+9,East Village,499.27777777777777,2,57.0,groq_no_data,groq,False
+10,Chelsea and Hudson Yards,371.22222222222223,2,65.0,groq_no_data,groq,False
+13,Gramercy and Stuyvesant Town,633.3055555555555,2,50.0,groq_no_data,groq,False
+14,Midtown South,1198.861111111111,2,68.0,groq_no_data,groq,False
+17,Turtle Bay and Murray Hill,308.44444444444446,2,53.0,groq_no_data,groq,False
+18,Midtown North,795.8888888888889,2,59.0,groq_no_data,groq,False
+19,Upper East Side,734.0833333333334,2,48.0,groq_no_data,groq,False
+20,Upper West Side,345.19444444444446,2,52.0,groq_no_data,groq,False
+22,Central Park,26.944444444444443,1,35.0,groq_no_data,groq,False
+23,East Harlem,547.9166666666666,3,140.0,groq_no_data,groq,False
+24,Manhattan Valley,406.4166666666667,3,130.0,groq_no_data,groq,False
+25,Northern East Harlem,643.0277777777778,3,150.0,groq_no_data,groq,False
+26,Morningside Heights and Manhattanville,263.94444444444446,3,125.0,groq_no_data,groq,False
+28,Central Harlem,444.3333333333333,4,210.0,groq_no_data,groq,False
+30,Hamilton Heights and Sugar Hill,376.8611111111111,4,190.0,groq_no_data,groq,False
+32,Northeastern Harlem,560.4722222222222,4,200.0,groq_no_data,groq,False
+33,Washington Heights,399.8888888888889,4,220.0,groq_no_data,groq,False
+34,Inwood and Northern Washington Heights,575.2222222222222,4,230.0,groq_no_data,groq,False
+40,Mott Haven and Port Morris,1139.888888888889,5,380.0,groq_no_data,groq,False
+41,Hunts Point and Longwood,596.5277777777778,5,410.0,groq_no_data,groq,False
+42,Morrisania and Claremont,827.3055555555555,5,395.0,groq_no_data,groq,False
+43,Parkchester and Castle Hill,1057.8055555555557,5,420.0,groq_no_data,groq,False
+44,Grand Concourse,1127.5277777777778,5,440.0,groq_no_data,groq,False
+45,Co-op City and City Island,573.7222222222222,5,360.0,groq_no_data,groq,False
+46,University Heights and Morris Heights,893.6944444444445,5,380.0,groq_no_data,groq,False
+47,Wakefield and Williamsbridge,954.1388888888889,5,350.0,groq_no_data,groq,False
+48,Belmont and East Tremont,763.3055555555555,5,370.0,groq_no_data,groq,False
+49,Morris Park and Pelham Parkway,635.6111111111111,5,390.0,groq_no_data,groq,False
+50,Riverdale and Kingsbridge,477.27777777777777,5,340.0,groq_no_data,groq,False
+52,Bedford Park and Norwood,863.0277777777778,5,330.0,groq_no_data,groq,False
+60,Coney Island and Brighton Beach,563.5555555555555,4,250.0,groq_no_data,groq,False
+61,Sheepshead Bay and Manhattan Beach,517.1666666666666,4,260.0,groq_no_data,groq,False
+62,Bensonhurst and Bath Beach,575.75,4,270.0,groq_no_data,groq,False
+63,Marine Park,453.6388888888889,4,240.0,groq_no_data,groq,False
+66,Borough Park and Kensington,409.30555555555554,4,280.0,groq_no_data,groq,False
+67,East Flatbush and Remsen Village,866.3055555555555,4,300.0,groq_no_data,groq,False
+68,Bay Ridge and Dyker Heights,436.1666666666667,4,260.0,groq_no_data,groq,False
+69,Canarsie,376.25,4,250.0,groq_no_data,groq,False
+70,Ditmas Park and Midwood,611.6388888888889,4,240.0,groq_no_data,groq,False
+71,Southern Crown Heights and Wingate,526.4444444444445,4,260.0,groq_no_data,groq,False
+72,Sunset Park and Windsor Terrace,498.69444444444446,4,250.0,groq_no_data,groq,False
+73,Brownsville and Ocean Hill,870.2777777777778,5,380.0,groq_no_data,groq,False
+75,East New York and Cypress Hills,1439.6666666666667,5,410.0,groq_no_data,groq,False
+76,Carroll Gardens and Red Hook,226.05555555555554,3,150.0,groq_no_data,groq,False
+77,Northern Crown Heights,510.0833333333333,3,140.0,groq_no_data,groq,False
+78,Park Slope and Prospect Park,380.25,3,130.0,groq_no_data,groq,False
+79,Bedford-Stuyvesant,667.4444444444445,4,210.0,groq_no_data,groq,False
+81,Stuyvesant Heights,429.5833333333333,4,200.0,groq_no_data,groq,False
+83,Bushwick,617.1666666666666,4,190.0,groq_no_data,groq,False
+84,Brooklyn Heights and Boerum Hill,536.8055555555555,3,120.0,groq_no_data,groq,False
+88,Clinton Hill and Fort Greene,348.6666666666667,3,115.0,groq_no_data,groq,False
+90,Williamsburg,542.3055555555555,3,110.0,groq_no_data,groq,False
+94,Greenpoint,367.47222222222223,3,105.0,groq_no_data,groq,False
+100,Rockaway Beach and Rockaway Park,234.75,2,80.0,groq_no_data,groq,False
+101,Far Rockaway and Bayswater,384.77777777777777,2,75.0,groq_no_data,groq,False
+102,Woodhaven and Richmond Hill,567.0,3,130.0,groq_no_data,groq,False
+103,Jamaica and Hollis,919.4722222222222,3,125.0,groq_no_data,groq,False
+104,Ridgewood and Glendale,564.5833333333334,3,120.0,groq_no_data,groq,False
+105,Queens Village and Bellerose,736.6666666666666,3,115.0,groq_no_data,groq,False
+106,South Ozone Park and Howard Beach,579.9444444444445,3,110.0,groq_no_data,groq,False
+107,Fresh Meadows,563.2777777777778,2,85.0,groq_no_data,groq,False
+108,Long Island City and Sunnyside,598.2777777777778,2,90.0,groq_no_data,groq,False
+109,Flushing and College Point,929.1666666666666,2,95.0,groq_no_data,groq,False
+110,Corona and Elmhurst,880.8055555555555,2,100.0,groq_no_data,groq,False
+111,Bayside and Douglaston,314.9166666666667,2,80.0,groq_no_data,groq,False
+112,Forest Hills and Rego Park,390.44444444444446,2,85.0,groq_no_data,groq,False
+113,St. Albans and Rochdale,690.6666666666666,2,90.0,groq_no_data,groq,False
+114,Astoria,941.2777777777778,2,95.0,groq_no_data,groq,False
+115,Jackson Heights and East Elmhurst,819.1666666666666,3,130.0,groq_no_data,groq,False
+116,Rosedale and Laurelton,9.0,2,80.0,groq_no_data,groq,False
+120,St. George and Stapleton,751.4444444444445,1,40.0,groq_no_data,groq,False
+121,Port Richmond and Mariners Harbor,562.1944444444445,1,38.0,groq_no_data,groq,False
+122,New Dorp and Great Kills,442.1111111111111,1,42.0,groq_no_data,groq,False
+123,Tottenville and Huguenot,237.72222222222223,1,35.0,groq_no_data,groq,False
+1,Tribeca and Financial District,733.9722222222222,3,350.0,gemini_no_data,gemini,False
+5,Chinatown and Little Italy,415.27777777777777,2,280.0,gemini_no_data,gemini,False
+6,Greenwich Village and West Village,528.4722222222222,3,340.0,gemini_no_data,gemini,False
+7,Lower East Side,467.27777777777777,3,320.0,gemini_no_data,gemini,False
+9,East Village,499.27777777777777,3,330.0,gemini_no_data,gemini,False
+10,Chelsea and Hudson Yards,371.22222222222223,3,310.0,gemini_no_data,gemini,False
+13,Gramercy and Stuyvesant Town,633.3055555555555,3,380.0,gemini_no_data,gemini,False
+14,Midtown South,1198.861111111111,5,850.0,gemini_no_data,gemini,False
+17,Turtle Bay and Murray Hill,308.44444444444446,2,260.0,gemini_no_data,gemini,False
+18,Midtown North,795.8888888888889,4,550.0,gemini_no_data,gemini,False
+19,Upper East Side,734.0833333333334,4,520.0,gemini_no_data,gemini,False
+20,Upper West Side,345.19444444444446,2,270.0,gemini_no_data,gemini,False
+22,Central Park,26.944444444444443,1,35.0,gemini_no_data,gemini,False
+23,East Harlem,547.9166666666666,4,480.0,gemini_no_data,gemini,False
+24,Manhattan Valley,406.4166666666667,2,290.0,gemini_no_data,gemini,False
+25,Northern East Harlem,643.0277777777778,4,450.0,gemini_no_data,gemini,False
+26,Morningside Heights and Manhattanville,263.94444444444446,2,210.0,gemini_no_data,gemini,False
+28,Central Harlem,444.3333333333333,4,460.0,gemini_no_data,gemini,False
+30,Hamilton Heights and Sugar Hill,376.8611111111111,3,340.0,gemini_no_data,gemini,False
+32,Northeastern Harlem,560.4722222222222,4,510.0,gemini_no_data,gemini,False
+33,Washington Heights,399.8888888888889,3,370.0,gemini_no_data,gemini,False
+34,Inwood and Northern Washington Heights,575.2222222222222,3,410.0,gemini_no_data,gemini,False
+40,Mott Haven and Port Morris,1139.888888888889,5,720.0,gemini_no_data,gemini,False
+41,Hunts Point and Longwood,596.5277777777778,3,390.0,gemini_no_data,gemini,False
+42,Morrisania and Claremont,827.3055555555555,4,530.0,gemini_no_data,gemini,False
+43,Parkchester and Castle Hill,1057.8055555555557,5,680.0,gemini_no_data,gemini,False
+44,Grand Concourse,1127.5277777777778,5,780.0,gemini_no_data,gemini,False
+45,Co-op City and City Island,573.7222222222222,2,260.0,gemini_no_data,gemini,False
+46,University Heights and Morris Heights,893.6944444444445,5,710.0,gemini_no_data,gemini,False
+47,Wakefield and Williamsbridge,954.1388888888889,5,690.0,gemini_no_data,gemini,False
+48,Belmont and East Tremont,763.3055555555555,4,580.0,gemini_no_data,gemini,False
+49,Morris Park and Pelham Parkway,635.6111111111111,3,330.0,gemini_no_data,gemini,False
+50,Riverdale and Kingsbridge,477.27777777777777,2,250.0,gemini_no_data,gemini,False
+52,Bedford Park and Norwood,863.0277777777778,5,740.0,gemini_no_data,gemini,False
+60,Coney Island and Brighton Beach,563.5555555555555,4,470.0,gemini_no_data,gemini,False
+61,Sheepshead Bay and Manhattan Beach,517.1666666666666,3,360.0,gemini_no_data,gemini,False
+62,Bensonhurst and Bath Beach,575.75,2,270.0,gemini_no_data,gemini,False
+63,Marine Park,453.6388888888889,2,280.0,gemini_no_data,gemini,False
+66,Borough Park and Kensington,409.30555555555554,2,240.0,gemini_no_data,gemini,False
+67,East Flatbush and Remsen Village,866.3055555555555,5,660.0,gemini_no_data,gemini,False
+68,Bay Ridge and Dyker Heights,436.1666666666667,2,230.0,gemini_no_data,gemini,False
+69,Canarsie,376.25,3,350.0,gemini_no_data,gemini,False
+70,Ditmas Park and Midwood,611.6388888888889,4,540.0,gemini_no_data,gemini,False
+71,Southern Crown Heights and Wingate,526.4444444444445,4,490.0,gemini_no_data,gemini,False
+72,Sunset Park and Windsor Terrace,498.69444444444446,3,380.0,gemini_no_data,gemini,False
+73,Brownsville and Ocean Hill,870.2777777777778,5,670.0,gemini_no_data,gemini,False
+75,East New York and Cypress Hills,1439.6666666666667,5,950.0,gemini_no_data,gemini,False
+76,Carroll Gardens and Red Hook,226.05555555555554,1,180.0,gemini_no_data,gemini,False
+77,Northern Crown Heights,510.0833333333333,4,520.0,gemini_no_data,gemini,False
+78,Park Slope and Prospect Park,380.25,2,260.0,gemini_no_data,gemini,False
+79,Bedford-Stuyvesant,667.4444444444445,4,590.0,gemini_no_data,gemini,False
+81,Stuyvesant Heights,429.5833333333333,4,460.0,gemini_no_data,gemini,False
+83,Bushwick,617.1666666666666,4,540.0,gemini_no_data,gemini,False
+84,Brooklyn Heights and Boerum Hill,536.8055555555555,3,390.0,gemini_no_data,gemini,False
+88,Clinton Hill and Fort Greene,348.6666666666667,3,360.0,gemini_no_data,gemini,False
+90,Williamsburg,542.3055555555555,4,480.0,gemini_no_data,gemini,False
+94,Greenpoint,367.47222222222223,2,220.0,gemini_no_data,gemini,False
+100,Rockaway Beach and Rockaway Park,234.75,1,140.0,gemini_no_data,gemini,False
+101,Far Rockaway and Bayswater,384.77777777777777,3,370.0,gemini_no_data,gemini,False
+102,Woodhaven and Richmond Hill,567.0,3,410.0,gemini_no_data,gemini,False
+103,Jamaica and Hollis,919.4722222222222,5,670.0,gemini_no_data,gemini,False
+104,Ridgewood and Glendale,564.5833333333334,3,380.0,gemini_no_data,gemini,False
+105,Queens Village and Bellerose,736.6666666666666,4,510.0,gemini_no_data,gemini,False
+106,South Ozone Park and Howard Beach,579.9444444444445,3,360.0,gemini_no_data,gemini,False
+107,Fresh Meadows,563.2777777777778,3,350.0,gemini_no_data,gemini,False
+108,Long Island City and Sunnyside,598.2777777777778,3,390.0,gemini_no_data,gemini,False
+109,Flushing and College Point,929.1666666666666,5,710.0,gemini_no_data,gemini,False
+110,Corona and Elmhurst,880.8055555555555,4,580.0,gemini_no_data,gemini,False
+111,Bayside and Douglaston,314.9166666666667,1,160.0,gemini_no_data,gemini,False
+112,Forest Hills and Rego Park,390.44444444444446,1,170.0,gemini_no_data,gemini,False
+113,St. Albans and Rochdale,690.6666666666666,4,490.0,gemini_no_data,gemini,False
+114,Astoria,941.2777777777778,4,560.0,gemini_no_data,gemini,False
+115,Jackson Heights and East Elmhurst,819.1666666666666,4,480.0,gemini_no_data,gemini,False
+116,Rosedale and Laurelton,9.0,2,290.0,gemini_no_data,gemini,False
+120,St. George and Stapleton,751.4444444444445,4,480.0,gemini_no_data,gemini,False
+121,Port Richmond and Mariners Harbor,562.1944444444445,3,380.0,gemini_no_data,gemini,False
+122,New Dorp and Great Kills,442.1111111111111,2,250.0,gemini_no_data,gemini,False
+123,Tottenville and Huguenot,237.72222222222223,1,120.0,gemini_no_data,gemini,False
+1,Tribeca and Financial District,733.9722222222222,4,734.0,gemini_with_data,gemini,True
+5,Chinatown and Little Italy,415.27777777777777,2,415.3,gemini_with_data,gemini,True
+6,Greenwich Village and West Village,528.4722222222222,2,528.5,gemini_with_data,gemini,True
+7,Lower East Side,467.27777777777777,2,467.3,gemini_with_data,gemini,True
+9,East Village,499.27777777777777,2,499.3,gemini_with_data,gemini,True
+10,Chelsea and Hudson Yards,371.22222222222223,1,371.2,gemini_with_data,gemini,True
+13,Gramercy and Stuyvesant Town,633.3055555555555,3,633.3,gemini_with_data,gemini,True
+14,Midtown South,1198.861111111111,5,1198.9,gemini_with_data,gemini,True
+17,Turtle Bay and Murray Hill,308.44444444444446,1,308.4,gemini_with_data,gemini,True
+18,Midtown North,795.8888888888889,4,795.9,gemini_with_data,gemini,True
+19,Upper East Side,734.0833333333334,4,734.1,gemini_with_data,gemini,True
+20,Upper West Side,345.19444444444446,1,345.2,gemini_with_data,gemini,True
+22,Central Park,26.944444444444443,1,26.9,gemini_with_data,gemini,True
+23,East Harlem,547.9166666666666,3,547.9,gemini_with_data,gemini,True
+24,Manhattan Valley,406.4166666666667,2,406.4,gemini_with_data,gemini,True
+25,Northern East Harlem,643.0277777777778,3,643.0,gemini_with_data,gemini,True
+26,Morningside Heights and Manhattanville,263.94444444444446,1,263.9,gemini_with_data,gemini,True
+28,Central Harlem,444.3333333333333,2,444.3,gemini_with_data,gemini,True
+30,Hamilton Heights and Sugar Hill,376.8611111111111,1,376.9,gemini_with_data,gemini,True
+32,Northeastern Harlem,560.4722222222222,3,560.5,gemini_with_data,gemini,True
+33,Washington Heights,399.8888888888889,1,399.9,gemini_with_data,gemini,True
+34,Inwood and Northern Washington Heights,575.2222222222222,3,575.2,gemini_with_data,gemini,True
+40,Mott Haven and Port Morris,1139.888888888889,5,1139.9,gemini_with_data,gemini,True
+41,Hunts Point and Longwood,596.5277777777778,3,596.5,gemini_with_data,gemini,True
+42,Morrisania and Claremont,827.3055555555555,4,827.3,gemini_with_data,gemini,True
+43,Parkchester and Castle Hill,1057.8055555555557,5,1057.8,gemini_with_data,gemini,True
+44,Grand Concourse,1127.5277777777778,5,1127.5,gemini_with_data,gemini,True
+45,Co-op City and City Island,573.7222222222222,3,573.7,gemini_with_data,gemini,True
+46,University Heights and Morris Heights,893.6944444444445,4,893.7,gemini_with_data,gemini,True
+47,Wakefield and Williamsbridge,954.1388888888889,5,954.1,gemini_with_data,gemini,True
+48,Belmont and East Tremont,763.3055555555555,4,763.3,gemini_with_data,gemini,True
+49,Morris Park and Pelham Parkway,635.6111111111111,3,635.6,gemini_with_data,gemini,True
+50,Riverdale and Kingsbridge,477.27777777777777,2,477.3,gemini_with_data,gemini,True
+52,Bedford Park and Norwood,863.0277777777778,4,863.0,gemini_with_data,gemini,True
+60,Coney Island and Brighton Beach,563.5555555555555,3,563.6,gemini_with_data,gemini,True
+61,Sheepshead Bay and Manhattan Beach,517.1666666666666,2,517.2,gemini_with_data,gemini,True
+62,Bensonhurst and Bath Beach,575.75,3,575.8,gemini_with_data,gemini,True
+63,Marine Park,453.6388888888889,2,453.6,gemini_with_data,gemini,True
+66,Borough Park and Kensington,409.30555555555554,2,409.3,gemini_with_data,gemini,True
+67,East Flatbush and Remsen Village,866.3055555555555,4,866.3,gemini_with_data,gemini,True
+68,Bay Ridge and Dyker Heights,436.1666666666667,2,436.2,gemini_with_data,gemini,True
+69,Canarsie,376.25,1,376.2,gemini_with_data,gemini,True
+70,Ditmas Park and Midwood,611.6388888888889,3,611.6,gemini_with_data,gemini,True
+71,Southern Crown Heights and Wingate,526.4444444444445,2,526.4,gemini_with_data,gemini,True
+72,Sunset Park and Windsor Terrace,498.69444444444446,2,498.7,gemini_with_data,gemini,True
+73,Brownsville and Ocean Hill,870.2777777777778,4,870.3,gemini_with_data,gemini,True
+75,East New York and Cypress Hills,1439.6666666666667,5,1439.7,gemini_with_data,gemini,True
+76,Carroll Gardens and Red Hook,226.05555555555554,1,226.1,gemini_with_data,gemini,True
+77,Northern Crown Heights,510.0833333333333,2,510.1,gemini_with_data,gemini,True
+78,Park Slope and Prospect Park,380.25,1,380.2,gemini_with_data,gemini,True
+79,Bedford-Stuyvesant,667.4444444444445,3,667.4,gemini_with_data,gemini,True
+81,Stuyvesant Heights,429.5833333333333,2,429.6,gemini_with_data,gemini,True
+83,Bushwick,617.1666666666666,3,617.2,gemini_with_data,gemini,True
+84,Brooklyn Heights and Boerum Hill,536.8055555555555,2,536.8,gemini_with_data,gemini,True
+88,Clinton Hill and Fort Greene,348.6666666666667,1,348.7,gemini_with_data,gemini,True
+90,Williamsburg,542.3055555555555,3,542.3,gemini_with_data,gemini,True
+94,Greenpoint,367.47222222222223,1,367.5,gemini_with_data,gemini,True
+100,Rockaway Beach and Rockaway Park,234.75,1,234.8,gemini_with_data,gemini,True
+101,Far Rockaway and Bayswater,384.77777777777777,1,384.8,gemini_with_data,gemini,True
+102,Woodhaven and Richmond Hill,567.0,3,567.0,gemini_with_data,gemini,True
+103,Jamaica and Hollis,919.4722222222222,5,919.5,gemini_with_data,gemini,True
+104,Ridgewood and Glendale,564.5833333333334,3,564.6,gemini_with_data,gemini,True
+105,Queens Village and Bellerose,736.6666666666666,4,736.7,gemini_with_data,gemini,True
+106,South Ozone Park and Howard Beach,579.9444444444445,3,579.9,gemini_with_data,gemini,True
+107,Fresh Meadows,563.2777777777778,3,563.3,gemini_with_data,gemini,True
+108,Long Island City and Sunnyside,598.2777777777778,3,598.3,gemini_with_data,gemini,True
+109,Flushing and College Point,929.1666666666666,5,929.2,gemini_with_data,gemini,True
+110,Corona and Elmhurst,880.8055555555555,4,880.8,gemini_with_data,gemini,True
+111,Bayside and Douglaston,314.9166666666667,1,314.9,gemini_with_data,gemini,True
+112,Forest Hills and Rego Park,390.44444444444446,1,390.4,gemini_with_data,gemini,True
+113,St. Albans and Rochdale,690.6666666666666,4,690.7,gemini_with_data,gemini,True
+114,Astoria,941.2777777777778,5,941.3,gemini_with_data,gemini,True
+115,Jackson Heights and East Elmhurst,819.1666666666666,4,819.2,gemini_with_data,gemini,True
+116,Rosedale and Laurelton,9.0,1,9.0,gemini_with_data,gemini,True
+120,St. George and Stapleton,751.4444444444445,4,751.4,gemini_with_data,gemini,True
+121,Port Richmond and Mariners Harbor,562.1944444444445,3,562.2,gemini_with_data,gemini,True
+122,New Dorp and Great Kills,442.1111111111111,2,442.1,gemini_with_data,gemini,True
+123,Tottenville and Huguenot,237.72222222222223,1,237.7,gemini_with_data,gemini,True

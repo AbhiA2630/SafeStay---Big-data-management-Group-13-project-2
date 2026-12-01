@@ -1,0 +1,3 @@
+Precinct 75 (East New York and Cypress Hills) and Precinct 14 (Midtown South) recorded the highest number of reported incidents in December, with averages of about 1,337 and 1,263 incidents respectively, accounting for roughly 3.0 % and 2.9 % of the city’s total. In this month, reported incidents rose in July for Precinct 14 (Midtown South) and Precinct 40 (Mott Haven and Port Morris), averaging about 1,263 and 1,189 incidents respectively. The lowest counts were seen in Precinct 22 (Central Park) and Precinct 116 (Rosedale and Laurelton), with average December totals of about 14 and 82 reported incidents, representing roughly 0.0 % and 0.2 % of the overall share.
+
+_Source: NYPD complaint data 2022-2024 (NYC Open Data), processed by our Task 1 pipeline._

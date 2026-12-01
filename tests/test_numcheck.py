@@ -14,7 +14,7 @@ cases = [
     ("A room costs $1,234 per night.",                        set(), True),
     ("Over 2022-2024, Precinct 14 averaged 812.",             set(), False),
     ("Over 2022-2024, Precinct 14 averaged 812.",             {2022, 2024}, True),
-    ("About 1.2k reported incidents a year.",                 set(), False),
+    ("About 3.4k reported incidents a year.",                 set(), False),
     ("Hotels within 2 km.",              {2},  True),
     ("Hotels within 2km.",               {2},  True),   # no space: the trickier one
     ("Prices start at $1.2k a week.",    set(), True),   # needs "weekly_price": 1200 in rows

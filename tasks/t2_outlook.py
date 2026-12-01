@@ -9,6 +9,8 @@ import pandas as pd
 
 from common.config import OUT_DIR, MONTHS
 
+import re
+
 SYSTEM = """You write short, traveler-friendly summaries of New York police precinct data.
 Rules:
 - Write 3–4 sentences, in this order: areas with the most reported incidents, areas where incidents rise in this month, then the areas with the fewest.
@@ -19,6 +21,9 @@ Rules:
 - Never mention the seasonal ratio or its value; say only that incidents "rise in July" for the rising group.
 - Don't add a concluding or general sentence; stop after the fewest group."""
 
+BANNED = ["dangerous", "unsafe", "safe", "safer", "safest", "sketchy",
+          "crime-ridden", "bad area", "avoid"]
+BANNED_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in BANNED) + r")\b", re.I)
 
 def load_monthly():
     return pd.read_parquet(OUT_DIR / "neighbourhood_month.parquet")
@@ -80,6 +85,10 @@ def summarise(rows: pd.DataFrame, month: int, max_tries=2):
             user += f"\n\nYour previous answer used numbers not in the table: {bad}. Use only table numbers."
         text, _ = chat(SYSTEM, user)
         ok, bad = check_numbers(text, csv, allowed={month, 2022, 2024, 3, 5})
+        banned = BANNED_RE.findall(text)
+        if banned:
+            ok = False
+            bad = bad + [f"banned word: {w}" for w in banned]
         if ok:
             return text, True, []
     return None, False, bad

@@ -102,3 +102,22 @@ def extract_json(text):
 def chat_json(system, user, provider="groq"):
     text, meta = chat(system, user, provider)
     return extract_json(text), text, meta
+
+
+def _retry_429(fn):
+    """Groq's free tier allows 8,000 tokens/minute: on 429, wait and retry instead of failing."""
+    import time
+    def wrapped(service, *args, **kwargs):
+        for attempt in range(5):
+            try:
+                return fn(service, *args, **kwargs)
+            except ServiceUnavailable as e:
+                if "429" not in str(e) or attempt == 4:
+                    raise
+                wait = 15 * (attempt + 1)
+                print(f"[{service}] rate limited, waiting {wait}s ...")
+                time.sleep(wait)
+    return wrapped
+
+
+_openai_style = _retry_429(_openai_style)

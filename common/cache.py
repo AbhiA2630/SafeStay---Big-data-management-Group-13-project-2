@@ -22,6 +22,7 @@ from .config import CACHE_DIR, USER_AGENT
 MIN_GAP_SECONDS = 1.0
 _last_call = {}  # service -> monotonic time of last real call
 
+API_CALLS = []   # (service) for every live (non-cached) call; Task 7 reads this
 
 class ServiceUnavailable(Exception):
     """Raised when a live call fails and there is no cached copy."""
@@ -89,6 +90,7 @@ def _request(service, method, url, params=None, body=None, headers=None,
     record = {"received_at": datetime.now(timezone.utc).isoformat(),
               "service": service, "method": method, "url": url,
               "params": safe_params, "response": response}
+    API_CALLS.append(service)
     path.write_text(json.dumps(record))
     return response, _meta(record, path, False)
 

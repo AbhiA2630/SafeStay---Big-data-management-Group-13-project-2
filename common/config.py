@@ -45,7 +45,7 @@ USER_AGENT = "SafeStay-CS4371-Group13/1.0 (student project)"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_MODEL = "openai/gpt-oss-120b:free"   # same model as Groq, free tier (backup only)
+OPENROUTER_MODEL = "google/gemma-4-31b-it:free"
 GEMINI_MODEL = "gemini-3.5-flash"
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

@@ -22,6 +22,12 @@ DATE_TO = "2024-12-31T23:59:59"
 # Rough NYC bounding box (south, west, north, east) for cleaning and Overpass
 NYC_BBOX = (40.49, -74.26, 40.92, -73.69)
 
+# Precinct 116 opened in December 2024 (carved out of existing precincts), so it has
+# almost no history: 242 reports in Dec 2024 vs <= 16 in any earlier month. Its averages and
+# seasonal ratio are artifacts, so it is left out of rankings (Tasks 2, 3, 8). Its reports
+# still count in city-wide totals (Task 6).
+EXCLUDED_PRECINCTS = {116}
+
 PRECINCTS_GEOJSON = DATA_DIR / "precincts.geojson"
 PRECINCT_NAMES_CSV = DATA_DIR / "precinct_names.csv"   # hand-made: precinct,precinct_name
 TEMPERATURE_CSV = DATA_DIR / "city_temperature.csv"
@@ -39,7 +45,7 @@ USER_AGENT = "SafeStay-CS4371-Group13/1.0 (student project)"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = "openai/gpt-oss-120b"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-OPENROUTER_MODEL = "TODO-pick-a-free-model:free"
+OPENROUTER_MODEL = "openai/gpt-oss-120b:free"   # same model as Groq, free tier (backup only)
 GEMINI_MODEL = "gemini-3.5-flash"
 
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",

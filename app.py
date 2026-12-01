@@ -31,6 +31,22 @@ def load_places(month: int, max_price: float):
     return places(month, max_price)
 
 
+def source_line(s):
+    """One readable line per source: name, type, and for prices when and whether live or cached."""
+    if not isinstance(s, dict):
+        return f"Source: {s}"
+    parts = [f"Source: {s.get('name', 'unknown')}",
+             "our processed data" if s.get("kind") == "data" else "API response"]
+    if s.get("retrieved_at"):
+        when = f"retrieved {str(s['retrieved_at'])[:16].replace('T', ' ')} UTC"
+        if s.get("cache_status") == "cached" and s.get("age_hours") is not None:
+            when += f" (cached, {s['age_hours']:.1f} h old)"
+        elif s.get("cache_status"):
+            when += f" ({s['cache_status']})"
+        parts.append(when)
+    return " · ".join(parts)
+
+
 chat_tab, map_tab, demo_tab = st.tabs(["Chat", "Map", "Demo steps"])
 
 # ---------- Chat page ----------
@@ -48,7 +64,7 @@ with chat_tab:
         with st.chat_message(m["role"]):
             st.markdown(m["content"])
             for s in st.session_state.sources.get(i, []):
-                st.caption(f"Source: {s}")
+                st.caption(source_line(s))
 
     if prompt := st.chat_input("Ask about hotels, reported incidents, best months or places to visit in New York"):
         with st.spinner("Working..."):

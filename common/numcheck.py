@@ -34,6 +34,9 @@ def numbers_in_payload(payload):
     """Collect every number in the rows/JSON we sent (as text, so it works for CSV too)."""
     text = payload if isinstance(payload, str) else json.dumps(payload, default=str)
     text = re.sub(r"(\d)T(\d)", r"\1 \2", text)   # 2026-11-30T20:00 -> 2026-11-30 20:00
+    # CSV and JSON we send never use thousands separators, so a comma there always separates
+    # two values: "10,114,320.0" is 10 | 114 | 320.0, not 10,114,320.0.
+    text = text.replace(",", " ")
     return {v for _, v in numbers_in_text(text)}
 
 

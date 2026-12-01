@@ -9,7 +9,7 @@ import argparse
 import pandas as pd
 
 from common.cache import cached_post
-from common.config import OVERPASS_URL, NYC_BBOX, OUT_DIR, MONTHS
+from common.config import OVERPASS_URL, NYC_BBOX, OUT_DIR, MONTHS, EXCLUDED_PRECINCTS
 from common.geo import precinct_of, haversine_km
 from common.llm import chat
 from common.numcheck import check_numbers
@@ -263,7 +263,7 @@ def score_precincts(attr, hotels, monthly, month, max_price) -> pd.DataFrame:
 
     # Median nightly price for each precinct
     median_prices = (
-        hotels.groupby("precinct")["cheapest_price"]
+        affordable.groupby("precinct")["cheapest_price"]
         .median()
         .rename("median_price")
     )
@@ -363,6 +363,7 @@ def places(month: int, max_price: float):
     hotels_path = OUT_DIR / "t4_hotels.csv"
 
     monthly = pd.read_parquet(monthly_path)
+    monthly = monthly[~monthly["precinct"].isin(EXCLUDED_PRECINCTS)]
     hotels = pd.read_csv(hotels_path)
 
     # Fetch attractions from OpenStreetMap (cached)
@@ -380,16 +381,36 @@ def places(month: int, max_price: float):
         attractions, hotels, monthly, month, max_price
     )
 
+    import csv
+    from common.config import PRECINCT_NAMES_CSV
+    if PRECINCT_NAMES_CSV.exists() and "precinct" in top5.columns:
+        with open(PRECINCT_NAMES_CSV, newline="", encoding="utf-8-sig") as f:
+            names = {int(r["precinct"]): r["precinct_name"] for r in csv.DictReader(f)}
+        top5 = top5.copy()
+        top5.insert(1, "precinct_name", [names.get(int(p)) for p in top5["precinct"]])
     return top10, top5
 
 
 
-def summarise(top10, top5, month):
+def summarise(top10, top5, month, max_tries=3):
+    """LLM summary of the top 10 places and top 5 precincts, number-checked like Task 2.
+    Returns (text or None, passed, bad_numbers)."""
     payload = "Top attractions:\n" + top10.round(2).to_csv(index=False) + \
               "\nTop precincts:\n" + top5.round(2).to_csv(index=False)
-    text, _ = chat(SYSTEM, f"Month: {MONTHS[month - 1]}\n\n{payload}\nWrite the summary.")
-    ok, bad = check_numbers(text, payload, allowed={month, 1, 10, 5})
-    return (text if ok else None), ok, bad
+    user = (f"Month: {MONTHS[month - 1]}\n\n{payload}\n"
+            "Write the summary. Copy numbers exactly as they appear in the tables; "
+            "do not add, average, round to new values or otherwise compute any number.")
+    bad = []
+    for attempt in range(max_tries):
+        if attempt:
+            user += (f"\n\nYour previous answer used numbers that are not in the tables: {bad}. "
+                     "Rewrite it using only numbers copied from the tables.")
+        text, _ = chat(SYSTEM, user)
+        ok, bad = check_numbers(text, payload, allowed={month, 1, 10, 5})
+        if ok:
+            return text, True, []
+        print(f"attempt {attempt + 1} failed number check {bad}:\n{text}\n")
+    return None, False, bad
 
 
 if __name__ == "__main__":
@@ -403,5 +424,7 @@ if __name__ == "__main__":
     top5.to_csv(OUT_DIR / f"t8_neighbourhoods_{name}.csv", index=False)
     text, ok, bad = summarise(top10, top5, a.month)
     (OUT_DIR / f"t8_summary_{name}.md").write_text(
-        (text or f"_Summary failed number check: {bad}_") +
+        (text or f"_Summary failed the number check ({bad}); showing the tables only._\n\n"
+                 f"Top 10 places to visit:\n\n```\n{top10.to_csv(index=False)}```\n\n"
+                 f"Top 5 precincts:\n\n```\n{top5.to_csv(index=False)}```") +
         "\n\n_Data: © OpenStreetMap contributors (ODbL); NYPD complaint data; Xotelo prices._\n")

@@ -23,8 +23,13 @@ CALL_LOG = []  # (provider, from_cache) per call; Task 7 counts API calls from t
 
 def _openai_style(service, url, model, key, system, user):
     body = {"model": model, "temperature": 0,
+            # gpt-oss reasons before it answers; with the default limit a long prompt
+            # (Task 3 with data) used every token on reasoning and returned empty content.
+            "max_completion_tokens": 8192,
             "messages": [{"role": "system", "content": system},
                          {"role": "user", "content": user}]}
+    if service == "groq":
+        body["reasoning_effort"] = "low"   # gpt-oss otherwise spends the whole token budget reasoning
     resp, meta = cached_post(service, url, body,
                              headers={"Authorization": f"Bearer {key}"})
     return resp["choices"][0]["message"]["content"], meta
@@ -83,6 +88,8 @@ def chat(system, user, provider="groq"):
 
 def extract_json(text):
     """Pull the first JSON object/array out of a reply (models sometimes wrap it in ```json)."""
+    if not text or not text.strip():
+        raise ValueError("empty reply (the model may have hit its token limit)")
     m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
     if m:
         text = m.group(1)

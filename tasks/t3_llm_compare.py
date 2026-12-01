@@ -8,10 +8,9 @@ import json
 import statistics
 import re
 
-from numpy import real
 import pandas as pd
 
-from common.config import OUT_DIR
+from common.config import OUT_DIR, EXCLUDED_PRECINCTS
 from common.llm import chat_json
 
 SYSTEM = """You rate New York City police precincts by reported incidents.
@@ -22,6 +21,7 @@ Return ONLY JSON: a list of objects {"precinct": <int>, "rating": <1-5>, "est_in
 def real_averages() -> pd.DataFrame:
     """Monthly average total per precinct over 2022-2024 -> columns precinct, precinct_name, real_avg."""
     df = pd.read_parquet(OUT_DIR / "neighbourhood_month.parquet")
+    df = df[~df["precinct"].isin(EXCLUDED_PRECINCTS)]
     return (df.groupby(["precinct", "precinct_name"], as_index=False)["total"].mean()
               .rename(columns={"total": "real_avg"}))
 
@@ -85,7 +85,6 @@ def validate(answer, real_ids):
 
         if rating is None or not 1 <= rating <= 5:
             errors.append(f"Invalid rating for precinct {precinct}: {row.get('rating')!r}")
-            print("DEBUG", precinct, repr(row.get("rating")), "->", rating)
             continue
 
         if (type(estimate) not in (int, float)

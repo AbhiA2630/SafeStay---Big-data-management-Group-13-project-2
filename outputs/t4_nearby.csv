@@ -1,0 +1,80 @@
+chosen_hotel,name,cheapest_price,cheapest_site,distance_km,precinct,precinct_name
+ROW NYC,West Side YMCA,89.0,Agoda.com,1.498,20,Upper West Side
+ROW NYC,Paramount Times Square - A Generator Hotel,202.0,Agoda.com,0.142,18,Midtown North
+ROW NYC,Pod Times Square,203.0,Agoda.com,0.406,10,Chelsea and Hudson Yards
+ROW NYC,Ameritania at Times Square Hotel,204.0,Vio.com,0.746,18,Midtown North
+ROW NYC,INNSiDE New York Nomad,207.0,Vio.com,1.46,13,Gramercy and Stuyvesant Town
+ROW NYC,Pod 51 Hotel,209.0,Agoda.com,1.65,17,Turtle Bay and Murray Hill
+ROW NYC,Arlo NoMad,226.0,Booking.com,1.411,14,Midtown South
+ROW NYC,Kixby Hotel,229.0,Agoda.com,0.97,14,Midtown South
+ROW NYC,YOTEL New York Times Square,233.0,Booking.com,0.606,10,Chelsea and Hudson Yards
+ROW NYC,Ace Hotel New York,240.0,Booking.com,1.445,13,Gramercy and Stuyvesant Town
+ROW NYC,Hotel Edison Times Square,250.0,Agoda.com,0.214,18,Midtown North
+ROW NYC,Pestana CR7 Times Square,255.0,Trip.com,1.111,17,Turtle Bay and Murray Hill
+ROW NYC,Belvedere Hotel,257.0,Vio.com,0.321,18,Midtown North
+ROW NYC,Broadway Plaza Hotel,259.0,Agoda.com,1.587,13,Gramercy and Stuyvesant Town
+ROW NYC,Sanctuary Hotel New York,260.0,Agoda.com,0.421,18,Midtown North
+ROW NYC,Royalton New York,260.0,Agoda.com,0.616,14,Midtown South
+ROW NYC,New Yorker by Lotte Hotels,263.0,Booking.com,0.8,14,Midtown South
+ROW NYC,voco Times Square South New York by IHG,268.0,Booking.com,0.681,14,Midtown South
+ROW NYC,The Manhattan Club,269.0,Vio.com,0.918,18,Midtown North
+ROW NYC,Arlo Midtown,270.0,Booking.com,0.572,14,Midtown South
+ROW NYC,Pestana Park Avenue,273.0,Trip.com,1.11,17,Turtle Bay and Murray Hill
+ROW NYC,Hilton Garden Inn New York/Central Park South-Midtown West,275.0,Booking.com,0.778,18,Midtown North
+ROW NYC,Hotel Riu Plaza Manhattan Times Square,277.0,Booking.com,0.395,18,Midtown North
+ROW NYC,Motto by Hilton New York City Chelsea,281.0,Booking.com,1.675,13,Gramercy and Stuyvesant Town
+ROW NYC,Grayson Hotel - The Unbound Collection by Hyatt,283.0,Booking.com,0.826,14,Midtown South
+ROW NYC,Fitzpatrick Grand Central,294.0,Agoda.com,1.335,17,Turtle Bay and Murray Hill
+ROW NYC,DoubleTree by Hilton New York Times Square South,299.0,Agoda.com,0.647,14,Midtown South
+ROW NYC,Embassy Suites By Hilton New York Manhattan Times Square,299.0,Agoda.com,0.845,14,Midtown South
+ROW NYC,M Social Hotel New York Times Square,304.0,Booking.com,0.6,18,Midtown North
+ROW NYC,New York Hilton Midtown,320.0,Agoda.com,0.862,18,Midtown North
+ROW NYC,Sheraton New York Times Square Hotel,322.0,Booking.com,0.685,18,Midtown North
+ROW NYC,Warwick New York,322.0,Trip.com,0.955,18,Midtown North
+ROW NYC,Hampton Inn Manhattan/Times Square Central,329.0,Agoda.com,0.347,14,Midtown South
+ROW NYC,The Knickerbocker Hotel,340.0,Official Site,0.384,14,Midtown South
+ROW NYC,Hard Rock Hotel New York,343.0,Agoda.com,0.44,18,Midtown North
+ROW NYC,Millennium Hotel Broadway Times Square,359.0,Booking.com,0.347,14,Midtown South
+ROW NYC,Hilton New York Times Square,367.0,Hilton,0.233,14,Midtown South
+ROW NYC,Lotte New York Palace,397.0,Trip.com,1.124,18,Midtown North
+ROW NYC,Tempo By Hilton New York Times Square,400.0,Agoda.com,0.327,18,Midtown North
+ROW NYC,Margaritaville Resort Times Square,447.0,Booking.com,0.4,14,Midtown South
+ROW NYC,The Bryant Park Hotel,448.0,Agoda.com,0.753,14,Midtown South
+ROW NYC,New York Marriott Marquis,452.0,Marriott Hotels,0.204,18,Midtown North
+ROW NYC,EVEN Hotel New York - Times Square South by IHG,531.0,Booking.com,0.745,14,Midtown South
+ROW NYC,Park Lane Hotel NY,538.0,Booking.com,1.306,18,Midtown North
+ROW NYC,The Kimberly Hotel,580.0,Vio.com,1.447,17,Turtle Bay and Murray Hill
+Motto by Hilton New York City Chelsea,Paramount Times Square - A Generator Hotel,202.0,Agoda.com,1.793,18,Midtown North
+Motto by Hilton New York City Chelsea,Pod Times Square,203.0,Agoda.com,1.602,10,Chelsea and Hudson Yards
+Motto by Hilton New York City Chelsea,ROW NYC,205.0,Vio.com,1.675,14,Midtown South
+Motto by Hilton New York City Chelsea,INNSiDE New York Nomad,207.0,Vio.com,0.215,13,Gramercy and Stuyvesant Town
+Motto by Hilton New York City Chelsea,Freehand New York,211.0,Agoda.com,0.863,13,Gramercy and Stuyvesant Town
+Motto by Hilton New York City Chelsea,Arlo NoMad,226.0,Booking.com,0.717,14,Midtown South
+Motto by Hilton New York City Chelsea,Kixby Hotel,229.0,Agoda.com,0.896,14,Midtown South
+Motto by Hilton New York City Chelsea,YOTEL New York Times Square,233.0,Booking.com,1.692,10,Chelsea and Hudson Yards
+Motto by Hilton New York City Chelsea,Ace Hotel New York,240.0,Booking.com,0.427,13,Gramercy and Stuyvesant Town
+Motto by Hilton New York City Chelsea,Hotel Edison Times Square,250.0,Agoda.com,1.834,18,Midtown North
+Motto by Hilton New York City Chelsea,Pestana CR7 Times Square,255.0,Trip.com,1.289,17,Turtle Bay and Murray Hill
+Motto by Hilton New York City Chelsea,Belvedere Hotel,257.0,Vio.com,1.991,18,Midtown North
+Motto by Hilton New York City Chelsea,Broadway Plaza Hotel,259.0,Agoda.com,0.331,13,Gramercy and Stuyvesant Town
+Motto by Hilton New York City Chelsea,Royalton New York,260.0,Agoda.com,1.565,14,Midtown South
+Motto by Hilton New York City Chelsea,Sanctuary Hotel New York,260.0,Agoda.com,1.79,18,Midtown North
+Motto by Hilton New York City Chelsea,New Yorker by Lotte Hotels,263.0,Booking.com,0.954,14,Midtown South
+Motto by Hilton New York City Chelsea,voco Times Square South New York by IHG,268.0,Booking.com,1.159,14,Midtown South
+Motto by Hilton New York City Chelsea,Arlo Midtown,270.0,Booking.com,1.304,14,Midtown South
+Motto by Hilton New York City Chelsea,Pestana Park Avenue,273.0,Trip.com,1.316,17,Turtle Bay and Murray Hill
+Motto by Hilton New York City Chelsea,Hotel Riu Plaza Manhattan Times Square,277.0,Booking.com,1.829,18,Midtown North
+Motto by Hilton New York City Chelsea,Grayson Hotel - The Unbound Collection by Hyatt,283.0,Booking.com,1.182,14,Midtown South
+Motto by Hilton New York City Chelsea,Fitzpatrick Grand Central,294.0,Agoda.com,1.815,17,Turtle Bay and Murray Hill
+Motto by Hilton New York City Chelsea,Embassy Suites By Hilton New York Manhattan Times Square,299.0,Agoda.com,1.007,14,Midtown South
+Motto by Hilton New York City Chelsea,DoubleTree by Hilton New York Times Square South,299.0,Agoda.com,1.111,14,Midtown South
+Motto by Hilton New York City Chelsea,Hampton Inn Manhattan/Times Square Central,329.0,Agoda.com,1.332,14,Midtown South
+Motto by Hilton New York City Chelsea,The Knickerbocker Hotel,340.0,Official Site,1.401,14,Midtown South
+Motto by Hilton New York City Chelsea,Hard Rock Hotel New York,343.0,Agoda.com,1.934,18,Midtown North
+Motto by Hilton New York City Chelsea,Millennium Hotel Broadway Times Square,359.0,Booking.com,1.611,14,Midtown South
+Motto by Hilton New York City Chelsea,Hilton New York Times Square,367.0,Hilton,1.442,14,Midtown South
+Motto by Hilton New York City Chelsea,Tempo By Hilton New York Times Square,400.0,Agoda.com,1.809,18,Midtown North
+Motto by Hilton New York City Chelsea,Margaritaville Resort Times Square,447.0,Booking.com,1.293,14,Midtown South
+Motto by Hilton New York City Chelsea,The Bryant Park Hotel,448.0,Agoda.com,1.254,14,Midtown South
+Motto by Hilton New York City Chelsea,New York Marriott Marquis,452.0,Marriott Hotels,1.75,18,Midtown North
+Motto by Hilton New York City Chelsea,EVEN Hotel New York - Times Square South by IHG,531.0,Booking.com,1.059,14,Midtown South

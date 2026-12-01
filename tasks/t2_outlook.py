@@ -7,7 +7,7 @@ import argparse
 
 import pandas as pd
 
-from common.config import OUT_DIR, MONTHS
+from common.config import OUT_DIR, MONTHS, EXCLUDED_PRECINCTS
 
 import re
 
@@ -16,9 +16,8 @@ Rules:
 - Write 3–4 sentences, in this order: areas with the most reported incidents, areas where incidents rise in this month, then the areas with the fewest.
 - Round to whole numbers, except percentages, which keep one decimal.
 - Mention at most 2 precincts per group.
-- Handle the seasonal ratio with your choice of option A or B.
 - Always write "reported incidents", never just "incidents".
-- Never mention the seasonal ratio or its value; say only that incidents "rise in July" for the rising group.
+- Never mention the seasonal ratio or its value; say only that reported incidents "rise in {month}" for the rising group, using the month named in the user message.
 - Don't add a concluding or general sentence; stop after the fewest group."""
 
 BANNED = ["dangerous", "unsafe", "safe", "safer", "safest", "sketchy",
@@ -26,7 +25,8 @@ BANNED = ["dangerous", "unsafe", "safe", "safer", "safest", "sketchy",
 BANNED_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in BANNED) + r")\b", re.I)
 
 def load_monthly():
-    return pd.read_parquet(OUT_DIR / "neighbourhood_month.parquet")
+    df = pd.read_parquet(OUT_DIR / "neighbourhood_month.parquet")
+    return df[~df["precinct"].isin(EXCLUDED_PRECINCTS)]
 
 
 def precinct_metrics(month: int) -> pd.DataFrame:
@@ -83,7 +83,7 @@ def summarise(rows: pd.DataFrame, month: int, max_tries=2):
     for attempt in range(max_tries):
         if attempt:
             user += f"\n\nYour previous answer used numbers not in the table: {bad}. Use only table numbers."
-        text, _ = chat(SYSTEM, user)
+        text, _ = chat(SYSTEM.replace("{month}", MONTHS[month - 1]), user)
         ok, bad = check_numbers(text, csv, allowed={month, 2022, 2024, 3, 5})
         banned = BANNED_RE.findall(text)
         if banned:

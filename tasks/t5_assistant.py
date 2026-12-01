@@ -15,11 +15,13 @@ from common.numcheck import check_numbers
 FIELDS = ["city", "check_in", "nights", "guests", "max_price_per_night", "month", "preferences"]
 
 EXTRACT_SYSTEM = f"""Extract a travel request into JSON with exactly these keys: {FIELDS}.
-- city: the city named, as written. check_in: YYYY-MM-DD (today is {{today}}; resolve relative dates).
+- city: the city named, as written. check_in: YYYY-MM-DD (today is {{today}}; resolve relative dates; if the user gives a day and month without a year, use the next such date after today).
 - nights, guests: integers. max_price_per_night: number in USD. month: 1-12.
 - preferences: short list of strings (e.g. "museums", "quiet").
 - Use null for anything the user did not say. Never guess.
 - Also return "intent": one of hotel_search, outlook, best_month, places, nearby, other.
+  Use "nearby" when the user wants other hotels near a specific hotel.
+- Also return "hotel": the name of a specific hotel the user names, as written, else null.
 Combine information from the whole conversation. Return ONLY JSON."""
 
 ANSWER_SYSTEM = """You are SafeStay, a New York trip assistant. Answer using ONLY the data provided.
@@ -30,7 +32,7 @@ Never treat missing data as zero."""
 # which fields each intent needs before we can answer (TODO(C): agree with the team)
 REQUIRED = {
     "hotel_search": ["check_in", "nights", "guests", "max_price_per_night"],
-    "nearby": ["check_in", "nights"],
+    "nearby": ["hotel"],     # alternatives come from the saved Task 4 search
     "outlook": ["month"],
     "places": ["month"],
     "best_month": [],
@@ -38,7 +40,8 @@ REQUIRED = {
 
 
 def new_state():
-    return {"history": [], "fields": {k: None for k in FIELDS}}
+    # "hotel" is extra (not one of the 7 required JSON fields); used for nearby searches
+    return {"history": [], "fields": {**{k: None for k in FIELDS}, "hotel": None}}
 
 
 def extract_request(history):
@@ -50,10 +53,13 @@ def extract_request(history):
         f"{m['role']}: {m['content']}" for m in history
     )
 
-    obj, _, _ = chat_json(
-        EXTRACT_SYSTEM.replace("{today}", date.today().isoformat()),
-        convo
-    )
+    try:
+        obj, _, _ = chat_json(
+            EXTRACT_SYSTEM.replace("{today}", date.today().isoformat()),
+            convo
+        )
+    except ValueError as e:          # no JSON / unparseable JSON in the reply
+        return {k: None for k in FIELDS}, "other", [f"Could not read the model's JSON: {e}"]
 
     errors = []
 
@@ -64,6 +70,8 @@ def extract_request(history):
         ]
 
     fields = {k: obj.get(k) for k in FIELDS}
+    hotel = obj.get("hotel")
+    fields["hotel"] = hotel.strip() if isinstance(hotel, str) and hotel.strip() else None
     intent = obj.get("intent", "other")
 
     # Validate intent
@@ -154,7 +162,9 @@ def extract_request(history):
     return fields, intent, errors
 
 def is_new_york(city):
-    return city is None or city.strip().lower() in {"new york", "new york city", "nyc", "manhattan", "brooklyn"}
+    return city is None or city.strip().lower() in {
+        "new york", "new york city", "new york, ny", "ny", "nyc",
+        "manhattan", "brooklyn", "queens", "the bronx", "bronx", "staten island"}
 
 
 def handle_message(message, state):
@@ -187,7 +197,8 @@ def handle_message(message, state):
 
 def follow_up_question(missing):
     labels = {"check_in": "your check-in date", "nights": "how many nights",
-              "max_price_per_night": "your nightly budget", "month": "which month", "guests": "how many guests"}
+              "max_price_per_night": "your nightly budget", "month": "which month", "guests": "how many guests",
+              "hotel": "which hotel you want alternatives near"}
     return "Could you tell me " + ", ".join(labels[m] for m in missing) + "?"
 
 
@@ -329,6 +340,7 @@ def run_tasks(intent, fields):
             nights=nights,
             guests=guests,
             max_price=max_price,
+            limit=60,          # same hotel list as outputs/t4_hotels.csv
             live=False
         )
 
@@ -364,12 +376,8 @@ def run_tasks(intent, fields):
             {
                 "name": "Xotelo hotel prices",
                 "kind": "api",
-                "retrieved_at": (
-                    hotels["retrieved_at"].min()
-                    if not hotels.empty and
-                    "retrieved_at" in hotels.columns
-                    else None
-                ),
+                "retrieved_at": metadata.get("retrieved_at"),
+                "age_hours": metadata.get("age_hours"),
                 "cache_status": metadata.get("source")
             }
         ]
@@ -391,22 +399,19 @@ def run_tasks(intent, fields):
 
         hotels = pd.read_csv(hotels_path)
 
-        # Identify the hotel selected by the user
-        hotel_key = fields.get("hotel_key")
-
-        if not hotel_key:
+        # Identify the hotel the user named (part of its name is enough) or its key
+        from tasks.t4_nearby import find_hotel
+        wanted = fields.get("hotel") or fields.get("hotel_key")
+        if not wanted:
+            return {"message": "Please name a hotel to find nearby alternatives."}, []
+        try:
+            me = find_hotel(hotels, str(wanted))
+        except (KeyError, ValueError) as e:
             return {
-                "message": (
-                    "Please select a hotel before requesting "
-                    "nearby alternatives."
-                )
+                "message": f"Could not pick one hotel matching {wanted!r}: {e}",
+                "some_hotels_in_our_search": hotels["name"].head(10).tolist(),
             }, []
-
-        # Verify that the selected hotel exists
-        if hotel_key not in hotels["hotel_key"].values:
-            return {
-                "message": "The selected hotel was not found."
-            }, []
+        hotel_key = me["hotel_key"]
 
         # Find alternative hotels within 2 km
         alternatives = nearby(
@@ -416,6 +421,7 @@ def run_tasks(intent, fields):
         )
 
         facts = {
+            "selected_hotel": me["name"],
             "selected_hotel_key": hotel_key,
             "radius_km": 2.0,
             "alternatives": alternatives.round(2).to_dict(
@@ -451,4 +457,7 @@ def write_answer(question, facts, fields, max_tries=2):
         ok, bad = check_numbers(text, payload)
         if ok:
             return text
+    # Number check failed every time: show the facts themselves instead of an unchecked answer
+    return ("I couldn't write a summary that passed our number check, so here are the results "
+            "straight from our data:\n\n```json\n" + json.dumps(facts, indent=2, default=str) + "\n```")
 

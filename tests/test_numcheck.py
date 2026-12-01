@@ -24,3 +24,9 @@ for text, allowed, expected in cases:
     ok, bad = check_numbers(text, rows, allowed=allowed)
     flag = "" if ok == expected else "   <-- SURPRISE"
     print(f"{ok!s:5} bad={bad}  | {text}{flag}")
+
+def test_csv_adjacent_integers_are_separate_values():
+    csv = "precinct,n_attractions,avg_incidents\n10,114,320.0\n1,103,720.33\n"
+    ok, bad = check_numbers("Precinct 10 has 114 attractions and 320 incidents; Precinct 1 720.33.", csv)
+    assert ok, bad
+    assert not check_numbers("Precinct 10 has 999 attractions.", csv)[0]

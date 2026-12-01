@@ -27,12 +27,16 @@ EXTRACT_SYSTEM = f"""Extract a travel request into JSON with exactly these keys:
   places       = attractions, museums, things to do, or best neighbourhoods to stay in
   nearby       = cheaper hotels near a specific hotel
   other        = anything else
+- A date without a year means its next occurrence on or after today.
+- "next weekend" means the Saturday of next week; "this weekend" means the coming Saturday.
+- city: only a city the user names. Never infer a city from a landmark or street name; use null.
 Combine information from the whole conversation. Return ONLY JSON."""
 
 ANSWER_SYSTEM = """You are SafeStay, a New York trip assistant. Answer using ONLY the data provided.
 Every number you write must appear in the data. Say "reported incidents", never "dangerous" or "safe".
 Mention when hotel prices were retrieved. Be concise. Only mention reported incidents if incident figures are in the data. If they are not, say nothing about incidents.
-Never treat missing data as zero."""
+Never treat missing data as zero.
+Never say hotels are in an area, borough or neighbourhood unless the data shows it; the hotel search covers all of New York and is not filtered by area."""
 
 # which fields each intent needs before we can answer (TODO(C): agree with the team)
 REQUIRED = {
@@ -451,6 +455,14 @@ def run_tasks(intent, fields):
 
 
 def write_answer(question, facts, fields, max_tries=2):
+    # check-out date, so a reply like "Feb 3-5" uses a number that is in the data
+    if isinstance(facts, dict) and fields.get("check_in") and fields.get("nights"):
+        from datetime import timedelta
+        co = date.fromisoformat(str(fields["check_in"])) + timedelta(days=int(fields["nights"]))
+        facts = dict(facts, check_out=co.isoformat())
+    city = str(fields.get("city") or "").strip().lower()
+    if isinstance(facts, dict) and "hotels" in facts and city not in ("", "new york", "new york city", "nyc"):
+        facts = dict(facts, note=f"The hotel search covers all of New York City and is NOT filtered to {fields['city']}.")
     payload = json.dumps({"requests": fields, "results": facts}, default=str)
 
     user = f"Question: {question}\n\nData:\n{payload}"
@@ -464,3 +476,53 @@ def write_answer(question, facts, fields, max_tries=2):
             return text, True
     return "I couldn't write a summary that matched the data exactly, so here are the results tables.", False
 
+
+
+# --- Safety net 1: month name from the user's text if the LLM leaves month empty ---
+import re as _re
+_MONTH_RE = _re.compile(r"\b(january|february|march|april|june|july|august|september|october|"
+                        r"november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b", _re.I)
+_MONTH_NUM = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul",
+                                           "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+
+_extract_request_llm = extract_request
+
+
+def extract_request(history):
+    fields, intent, errors = _extract_request_llm(history)
+    if fields.get("month") is None:
+        for m in reversed(history):
+            if m["role"] != "user":
+                continue
+            hit = _MONTH_RE.search(m["content"]) or _re.search(r"\bMay\b", m["content"])
+            if hit:
+                fields["month"] = _MONTH_NUM[hit.group(0)[:3].lower()]
+                break
+    return fields, intent, errors
+
+
+# --- Safety net 2: weekend dates in code (LLMs get day arithmetic wrong); nearby -> hotel_search in chat ---
+_extract_request_v2 = extract_request
+
+
+def extract_request(history):
+    fields, intent, errors = _extract_request_v2(history)
+    from datetime import timedelta
+    for m in reversed(history):                                  # newest user message first
+        if m["role"] != "user":
+            continue
+        text = m["content"]
+        t = text.lower()
+        if "next weekend" in t or "this weekend" in t:
+            today = date.today()
+            saturday = today + timedelta(days=(5 - today.weekday()) % 7)   # coming Saturday (today if Sat)
+            if "next weekend" in t:
+                saturday += timedelta(days=7)
+            fields["check_in"], fields["month"] = saturday.isoformat(), saturday.month
+            break
+        if _MONTH_RE.search(text) or _re.search(r"\b\d{1,2}/\d{1,2}\b", text):
+            break          # a newer message gives an explicit date: keep the LLM's date
+    if intent == "nearby":          # chat can't pick a hotel; nearby alternatives live on the demo/map page
+        intent = "hotel_search"
+    return fields, intent, errors

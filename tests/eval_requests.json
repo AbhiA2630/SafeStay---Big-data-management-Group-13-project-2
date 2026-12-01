@@ -2,22 +2,310 @@
   {
     "id": 1,
     "request": "Cheapest hotel in New York for two nights from 12 March, two adults, under $150 a night.",
-    "expected_fields": {"city": "New York", "check_in": "2027-03-12", "nights": 2, "guests": 2,
-                        "max_price_per_night": 150, "month": 3, "preferences": null},
+    "expected_fields": {
+      "city": "New York",
+      "check_in": "2027-03-12",
+      "nights": 2,
+      "guests": 2,
+      "max_price_per_night": 150,
+      "month": 3,
+      "preferences": null
+    },
     "expected_behaviour": "answer"
   },
   {
-    "id": 5,
+    "id": 2,
+    "request": "Which New York precincts have the fewest reported incidents in July?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 7,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 3,
+    "request": "What is the best month to visit New York based on weather and reported incidents?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 4,
     "request": "Book me something nice in New York.",
-    "expected_fields": {"city": "New York", "check_in": null, "nights": null, "guests": null,
-                        "max_price_per_night": null, "month": null, "preferences": ["nice"]},
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": [
+        "nice"
+      ]
+    },
     "expected_behaviour": "follow_up"
   },
   {
-    "id": 6,
+    "id": 5,
     "request": "What's the safest hotel in Miami?",
-    "expected_fields": {"city": "Miami", "check_in": null, "nights": null, "guests": null,
-                        "max_price_per_night": null, "month": null, "preferences": null},
+    "expected_fields": {
+      "city": "Miami",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
     "expected_behaviour": "decline"
+  },
+  {
+    "id": 6,
+    "request": "I'm visiting New York in July. Which areas had the most reported incidents that month?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 7,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 7,
+    "request": "Find me a hotel near Union Square for three nights next weekend and show me cheaper ones nearby.",
+    "expected_fields": {
+      "city": null,
+      "check_in": "2026-12-12",
+      "nights": 3,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 12,
+      "preferences": [
+        "near Union Square",
+        "cheaper nearby hotels"
+      ]
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 8,
+    "request": "When is the best month to visit New York?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 9,
+    "request": "Compare Booking.com and Agoda prices for the cheapest three hotels in my city next month.",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 1,
+      "preferences": [
+        "Booking.com",
+        "Agoda",
+        "cheapest three hotels"
+      ]
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 10,
+    "request": "Which neighbourhoods saw incidents rise the most in December?",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 12,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 11,
+    "request": "What are the best places to visit in New York in July?",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 7,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 12,
+    "request": "Which neighbourhood is best to stay in for museums, under $200 a night?",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": 200,
+      "month": null,
+      "preferences": [
+        "museums"
+      ]
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 13,
+    "request": "Hotel in NYC from yesterday for 3 nights under $100",
+    "expected_fields": {
+      "city": "NYC",
+      "check_in": null,
+      "nights": 3,
+      "guests": null,
+      "max_price_per_night": 100,
+      "month": 11,
+      "preferences": null
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 14,
+    "request": "Hotel in New York from May 1, 2028 for 2 nights under $150",
+    "expected_fields": {
+      "city": "New York",
+      "check_in": null,
+      "nights": 2,
+      "guests": null,
+      "max_price_per_night": 150,
+      "month": 5,
+      "preferences": null
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 15,
+    "request": "What's the capital of France?",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": null
+    },
+    "expected_behaviour": "decline"
+  },
+  {
+    "id": 16,
+    "request": "Cheap hotel in Chicago next month",
+    "expected_fields": {
+      "city": "Chicago",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 1,
+      "preferences": [
+        "cheap"
+      ]
+    },
+    "expected_behaviour": "decline"
+  },
+  {
+    "id": 17,
+    "request": "Hotels in Brooklyn for 2 nights from Feb 3, 1 guest, under $120",
+    "expected_fields": {
+      "city": "Brooklyn",
+      "check_in": "2027-02-03",
+      "nights": 2,
+      "guests": 1,
+      "max_price_per_night": 120,
+      "month": 2,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 18,
+    "request": "cheepest hotle nyc 2 nites from jan 20 under 130 for 2 ppl",
+    "expected_fields": {
+      "city": "nyc",
+      "check_in": "2027-01-20",
+      "nights": 2,
+      "guests": 2,
+      "max_price_per_night": 130,
+      "month": 1,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 19,
+    "request": "Show me reported incidents for Midtown",
+    "expected_fields": {
+      "city": null,
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": null,
+      "preferences": [
+        "Midtown"
+      ]
+    },
+    "expected_behaviour": "follow_up"
+  },
+  {
+    "id": 20,
+    "request": "Where should I go in NYC in October?",
+    "expected_fields": {
+      "city": "NYC",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 10,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
+  },
+  {
+    "id": 21,
+    "request": "Is August a good month for NYC?",
+    "expected_fields": {
+      "city": "NYC",
+      "check_in": null,
+      "nights": null,
+      "guests": null,
+      "max_price_per_night": null,
+      "month": 8,
+      "preferences": null
+    },
+    "expected_behaviour": "answer"
   }
 ]

@@ -51,13 +51,13 @@ def _gemini(system, user):
                 model=GEMINI_MODEL, contents=user,
                 config=types.GenerateContentConfig(system_instruction=system, temperature=0))
             break
-        except errors.ServerError:            # 503: busy -> wait and retry
+        except errors.ServerError:
             if attempt == 3:
                 raise
-            time.sleep(5 * (attempt + 1))     # 5 s, 10 s, 15 s
+            time.sleep(5 * (attempt + 1))
+    rec = {"received_at": datetime.now(timezone.utc).isoformat(), "response": r.text}
     path.write_text(json.dumps(rec))
     return r.text, {"from_cache": False, "received_at": rec["received_at"]}
-
 
 def chat(system, user, provider="groq"):
     """Returns (reply_text, meta). Falls back from Groq to OpenRouter if Groq is down

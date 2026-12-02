@@ -52,8 +52,22 @@ python -m tasks.t4_nearby --hotel-key <key1> --hotel-key <key2>
 python -m tasks.t6_best_months                                   # Task 6
 python -m tasks.t8_places --month 7 --max-price 200              # Task 8 (also another month)
 python -m tasks.t7_eval                                          # Task 7
+python -m tasks.t7_eval eval_heldout.json                       # Task 7 held-out set (run once)
+python -m tasks.t5_transcripts                                   # Task 5 transcripts -> outputs/t5_transcripts.md
 streamlit run app.py                                             # Task 5 web app, http://localhost:8501
 ```
+
+The web app has three tabs: **Chat** (the assistant), **Map** (Task 8 places and hotels for a month and budget)
+and **Demo steps** (the scripted demo: Task 2 outlook, Task 4 live then cached search, nearby hotels,
+Task 6 best months and a Task 3 comparison).
+
+## 4a. Tests
+
+```bash
+python -m pytest -q tests
+```
+
+`tests/try_*.py` are manual scripts that call the LLM; run them with `python -m tests.try_t5_conversation`.
 
 ## 5. Layout
 
@@ -63,7 +77,7 @@ tasks/    one module per task
 app.py    Streamlit app (chat + map pages)
 cache/    saved API responses with timestamps
 outputs/  every t*_ output file
-tests/    hand-labelled Task 7 requests
+tests/    unit tests and the hand-labelled Task 7 request sets
 ```
 
 ## 6. Rules we follow

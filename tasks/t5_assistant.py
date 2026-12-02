@@ -41,7 +41,7 @@ Never say hotels are in an area, borough or neighbourhood unless the data shows 
 # which fields each intent needs before we can answer (TODO(C): agree with the team)
 REQUIRED = {
     "hotel_search": ["check_in", "nights", "guests", "max_price_per_night"],
-    "nearby": ["check_in", "nights"],
+    "nearby": [],          # uses the prices already in t4_hotels.csv; needs a hotel name instead
     "outlook": ["month"],
     "places": ["month"],
     "best_month": [],
@@ -186,6 +186,15 @@ def handle_message(message, state):
         state["last"] = {"behaviour": "decline", "numcheck": None}
         return reply, state, []
 
+    if intent == "nearby" and not state["fields"].get("hotel_key"):
+        key = hotel_key_from_text(message)
+        if key is None:
+            reply = "Which hotel should I search around? Please give its name as listed, for example ROW NYC."
+            state["history"].append({"role": "assistant", "content": reply})
+            state["last"] = {"behaviour": "follow_up", "numcheck": None}
+            return reply, state, []
+        state["fields"]["hotel_key"] = key
+
     missing = [f for f in REQUIRED.get(intent, []) if state["fields"].get(f) in (None, "", [])]
     if missing:
         reply = follow_up_question(missing)
@@ -198,6 +207,19 @@ def handle_message(message, state):
     state["history"].append({"role": "assistant", "content": reply})
     state["last"] = {"behaviour": "answer" if passed else "fallback", "numcheck": passed}
     return reply, state, sources
+
+
+def hotel_key_from_text(text):
+    """Find a hotel from outputs/t4_hotels.csv whose name appears in the user's message.
+    The longest matching name wins, so "Pod 51 Hotel" beats "Pod". Returns its hotel_key or None."""
+    from common.config import OUT_DIR
+    path = OUT_DIR / "t4_hotels.csv"
+    if not path.exists():
+        return None
+    hotels = pd.read_csv(path)
+    low = text.lower()
+    hits = [(len(n), k) for n, k in zip(hotels["name"].astype(str), hotels["hotel_key"]) if n.lower() in low]
+    return max(hits)[1] if hits else None
 
 
 def follow_up_question(missing):
@@ -435,7 +457,9 @@ def run_tasks(intent, fields):
         facts = {
             "selected_hotel_key": hotel_key,
             "radius_km": 2.0,
-            "alternatives": alternatives.round(2).to_dict(
+            "hotels_within_radius": len(alternatives),
+            # cheapest 10 only: the full list can exceed Groq's free-tier token limit
+            "alternatives": alternatives.head(10).round(2).to_dict(
                 orient="records"
             )
         }

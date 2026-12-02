@@ -77,7 +77,8 @@ with chat_tab:
         st.json(st.session_state.state["fields"])
 
 # ---------- Map page ----------
-with map_tab:
+def render_map():
+    # a function, so a missing file or service ends only this tab (st.stop() would end the whole app)
     c1, c2 = st.columns(2)
     month = c1.selectbox("Month", range(1, 13), format_func=lambda m: MONTHS[m - 1], index=6)
     budget = c2.number_input("Nightly budget (USD)", min_value=50, max_value=2000, value=200, step=10)
@@ -87,17 +88,21 @@ with map_tab:
             "Hotel data is not available yet. "
             "Run Task 4 before viewing the map."
         )
-        st.stop()
+        return
 
     if not (OUT_DIR / "neighbourhood_month.parquet").exists():
         st.warning(
             "NYPD monthly data is not available yet. "
             "Run Task 1 before viewing recommendations."
         )
-        st.stop()
+        return
 
     hotels = load_hotels()
-    top10, top5 = load_places(month, budget)
+    try:
+        top10, top5 = load_places(month, budget)
+    except Exception as e:   # e.g. Overpass down and nothing cached: keep the rest of the app working
+        st.error(f"Places could not be loaded: {e}")
+        return
 
     # st.map accepts a color column: hotels and attractions in different colours
     h = hotels.assign(color="#1f77b4", size=40)[["lat", "lon", "color", "size"]]
@@ -112,6 +117,102 @@ with map_tab:
     st.dataframe(top5, use_container_width=True)
     st.caption("Source: our Task 8 scoring over OpenStreetMap attractions, Task 2 incident averages, Task 4 hotels.")
 
+
+with map_tab:
+    render_map()
+
 # ---------- Scripted demo steps (T2, T4 live vs cached, nearby, T6, T3) ----------
 with demo_tab:
-    st.info("TODO(D): one section per scripted demo step so the TAs' requests run with one click.")
+    from datetime import date, timedelta
+    st.caption("One section per step of the scripted demo, in the order the TAs ask for them.")
+
+    # ---- Step 1: Task 2 monthly outlook ----
+    st.subheader("1. Monthly outlook (Task 2)")
+    m2 = st.selectbox("Month", range(1, 13), format_func=lambda m: MONTHS[m - 1], index=6, key="demo_t2_month")
+    if st.button("Show outlook", key="demo_t2_go"):
+        from tasks.t2_outlook import outlook, summarise
+        with st.spinner("Building the outlook..."):
+            rows = outlook(m2)
+        st.dataframe(rows.round(2), use_container_width=True)
+        try:
+            with st.spinner("Writing the summary..."):
+                text, ok, bad = summarise(rows, m2)
+            if ok:
+                st.markdown(text)
+            else:
+                st.warning(f"Summary failed the number check ({bad}); showing the table only.")
+        except Exception as e:
+            st.warning(f"LLM unavailable ({e}); showing the table only.")
+        st.caption("Source: NYPD complaint data 2022-2024 (NYC Open Data), our Task 1 and Task 2 code.")
+
+    # ---- Step 2: Task 4 hotel search, live then cached ----
+    st.subheader("2. Hotel search (Task 4): live, then from the cache")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    ci = c1.date_input("Check-in", value=date.today() + timedelta(days=30), key="demo_ci")
+    nights = c2.number_input("Nights", 1, 30, 2, key="demo_nights")
+    guests = c3.number_input("Guests", 1, 8, 2, key="demo_guests")
+    maxp = c4.number_input("Max $/night", 50, 2000, 200, step=10, key="demo_maxp")
+    limit = c5.number_input("Hotels", 10, 60, 20, key="demo_limit")
+    m4 = st.selectbox("Avoid the Task 2 top-5 precincts for month", range(1, 13),
+                      format_func=lambda m: MONTHS[m - 1], index=ci.month - 1, key="demo_t4_month")
+    live = st.toggle("Live API calls (off = answer from the cache)", value=True, key="demo_live")
+    if st.button("Search hotels", key="demo_t4_go"):
+        import time
+        from tasks.t4_hotels import search_hotels, cheapest_options, busy_precincts_from_t2, describe
+        t0 = time.time()
+        with st.spinner("Searching hotels..." + (" (live, about 1 s per hotel)" if live else "")):
+            df, meta = search_hotels(ci, int(nights), int(guests), float(maxp), limit=int(limit), live=live)
+        st.session_state.demo_hotels = df
+        st.write(f"{len(df)} hotels with prices in {time.time() - t0:.1f} s. "
+                 f"Source: Xotelo, **{meta.get('source')}**; oldest price retrieved {meta.get('retrieved_at')} "
+                 f"({meta.get('age_hours')} h old).")
+        if meta.get("warning"):
+            st.warning(meta["warning"])
+        if not df.empty:
+            try:
+                busy = busy_precincts_from_t2(m4)
+            except FileNotFoundError:
+                from tasks.t2_outlook import outlook
+                busy = set(outlook(m4).query("list == 'most'")["precinct"])
+            best, calm = cheapest_options(df, float(maxp), busy)
+            st.write("Cheapest within budget:", describe(best))
+            st.write(f"Cheapest within budget outside the top-5 precincts for {MONTHS[m4 - 1]} {sorted(busy)}:",
+                     describe(calm))
+            st.dataframe(df, use_container_width=True)
+
+    # ---- Step 3: nearby alternatives ----
+    st.subheader("3. Nearby alternatives within 2 km (Task 4)")
+    from tasks.t4_nearby import nearby
+    hotels_now = st.session_state.get("demo_hotels")
+    if hotels_now is None or hotels_now.empty:
+        hotels_now = load_hotels()
+        st.caption("Using outputs/t4_hotels.csv (run step 2 to use a fresh search).")
+    pick = st.selectbox("Hotel the TAs pick", sorted(hotels_now["name"].unique()), key="demo_pick")
+    if st.button("Find nearby hotels", key="demo_near_go"):
+        key = hotels_now.loc[hotels_now["name"] == pick, "hotel_key"].iloc[0]
+        st.dataframe(nearby(hotels_now, key).round(3), use_container_width=True)
+        st.caption("Distances computed with our haversine function; precincts from our ray-casting code.")
+
+    # ---- Step 4: best months and one Task 3 comparison ----
+    st.subheader("4. Best months (Task 6) and an LLM-vs-data comparison (Task 3)")
+    if st.button("Show best months", key="demo_t6_go"):
+        from tasks.t6_best_months import best_months
+        st.dataframe(best_months().round(2), use_container_width=True)
+        st.caption("Source: city_temperature.csv (2020-2024) and our NYPD monthly totals (2022-2024).")
+    comp_path = OUT_DIR / "t3_comparison.csv"
+    if comp_path.exists():
+        comp = pd.read_csv(comp_path)
+        labels = comp.drop_duplicates("precinct").sort_values("precinct")
+        names = {int(r.precinct): f"{int(r.precinct)} ({r.precinct_name})" for r in labels.itertuples()}
+        pc = st.selectbox("Precinct", list(names), format_func=names.get, key="demo_t3_pc")
+        one = comp[comp["precinct"] == pc][["experiment", "rating", "est_incidents_per_month", "real_avg"]]
+        one = one.rename(columns={"est_incidents_per_month": "LLM estimate (per month)",
+                                  "real_avg": "real monthly average"})
+        st.dataframe(one.round(1), use_container_width=True, hide_index=True)
+        st.caption("LLM estimates are labelled as such; the real average comes from our Task 1 data. "
+                   "Full metrics: outputs/t3_metrics.txt.")
+    else:
+        st.info("Run python -m tasks.t3_llm_compare first.")
+
+    st.subheader("5. Places and neighbourhoods (Task 8)")
+    st.write("Use the **Map** tab: pick the month and budget the TAs name.")

@@ -48,7 +48,6 @@ with patch(
         nights=2,
         guests=2,
         max_price=150.0,
-        limit=60,
         live=False
     )
 
